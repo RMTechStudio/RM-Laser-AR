@@ -228,7 +228,7 @@
       </div>
       <p class="safety">⚠ 遊玩時請注意周圍環境，不要邊走邊玩、不要倒退走。<br>
       開始時會請求相機與動作感應權限；不允許也能用拖曳模式玩。</p>
-      <div class="version">RM 雷射戰場 網頁試玩版 v2026.12.20-1</div>
+      <div class="version">RM 雷射戰場 網頁試玩版 v2026.12.20-2</div>
     </div>
   </div>
 
@@ -239,6 +239,7 @@
       <ul class="howList">
         <li><b>瞄準</b>：轉動手機（或拖曳畫面），讓中央準星對準無人機。</li>
         <li><b>射擊</b>：按住右下「射擊」鈕或點按畫面連發。</li>
+        <li><b>玩具槍扳機</b>：藍牙扳機／自拍遙控／手把 RT 連上手機後，扣扳機即可射擊（送出空白鍵、Enter 或音量鍵訊號的都支援）。真槍絕對不要用來玩。</li>
         <li><b>熱量</b>：連發會過熱，過熱時要等冷卻才能再射。</li>
         <li><b>雷達</b>：左下圓盤顯示無人機方向，紅點在上方＝在你正前方。</li>
         <li><b>敵人</b>：一般機 2 發、小型快速機 1 發、大型坦克機很多發。眼睛亮紅光＝要射你了！</li>
@@ -453,7 +454,7 @@ function spawnDrone() {
   const d = {
     type, mesh, hp: t.hp, maxHp: t.hp, radius: t.radius,
     az: wrap180(aim.heading + rand(-150, 150)),
-    el: rand(-2, 32), dist: rand(13, 19),
+    el: rand(-2, 32), dist: rand(19, 27),
     baseAz: 0, phase: rand(0, Math.PI * 2),
     driftSpeed: rand(2.5, 6) * (Math.random() < 0.5 ? -1 : 1) * t.speedMul,
     fireTimer: rand(2.2, 4.5), telegraph: 0, flash: 0
@@ -482,7 +483,7 @@ function spawnPowerup() {
   const mesh = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.55),
     new THREE.MeshStandardMaterial({ color: 0x111827, emissive: p.color, emissiveIntensity: 1.1, roughness: 0.25 }));
-  const pu = { type, mesh, az: wrap180(aim.heading + rand(-70, 70)), el: rand(4, 26), dist: 12, life: 14, phase: rand(0, 6) };
+  const pu = { type, mesh, az: wrap180(aim.heading + rand(-70, 70)), el: rand(4, 26), dist: 17, life: 14, phase: rand(0, 6) };
   mesh.position.copy(posFromAzElDist(pu.az, pu.el, pu.dist));
   scene.add(mesh);
   powerups.push(pu);
@@ -557,13 +558,13 @@ function shoot() {
   let best = null, bestRatio = 1, bestKind = null;
   for (const d of drones) {
     const sep = angularSep(aim.heading, aim.pitch, d.az, d.el);
-    const thresh = Math.atan(d.radius / d.dist) * R2D + 2.4;
+    const thresh = Math.atan(d.radius / d.dist) * R2D + 3.2;
     const ratio = sep / thresh;
     if (ratio < bestRatio) { bestRatio = ratio; best = d; bestKind = 'drone'; }
   }
   for (const pu of powerups) {
     const sep = angularSep(aim.heading, aim.pitch, pu.az, pu.el);
-    const thresh = Math.atan(0.55 / pu.dist) * R2D + 2.4;
+    const thresh = Math.atan(0.55 / pu.dist) * R2D + 3.2;
     const ratio = sep / thresh;
     if (ratio < bestRatio) { bestRatio = ratio; best = pu; bestKind = 'power'; }
   }
@@ -675,6 +676,29 @@ fireBtn.addEventListener('pointerdown', e => { e.preventDefault(); G.firingHeld 
 fireBtn.addEventListener('pointerup', () => { G.firingHeld = false; });
 fireBtn.addEventListener('pointerleave', () => { G.firingHeld = false; });
 fireBtn.addEventListener('pointercancel', () => { G.firingHeld = false; });
+
+/* External trigger: Bluetooth toy-gun trigger / selfie remote / gamepad.
+   Many Bluetooth triggers send Space, Enter or a volume key; gamepads use RT (button 7). */
+const TRIGGER_KEYS = new Set([' ', 'Enter', 'VolumeUp', 'VolumeDown', 'AudioVolumeUp', 'AudioVolumeDown']);
+addEventListener('keydown', e => {
+  if (!TRIGGER_KEYS.has(e.key) || !G.playing || G.paused) return;
+  e.preventDefault();
+  if (!e.repeat) { G.firingHeld = true; shoot(); }
+});
+addEventListener('keyup', e => {
+  if (TRIGGER_KEYS.has(e.key)) G.firingHeld = false;
+});
+let gamepadTriggerWasDown = false;
+setInterval(() => {
+  if (!navigator.getGamepads || !G.playing || G.paused) return;
+  let down = false;
+  for (const gp of navigator.getGamepads()) {
+    if (gp && gp.buttons[7] && gp.buttons[7].pressed) down = true;
+  }
+  if (down && !gamepadTriggerWasDown) { G.firingHeld = true; shoot(); }
+  if (!down && gamepadTriggerWasDown) G.firingHeld = false;
+  gamepadTriggerWasDown = down;
+}, 50);
 
 /* ================= camera ================= */
 async function startCamera() {
@@ -804,14 +828,14 @@ function drawRadar() {
   c.closePath(); c.fill();
   for (const d of drones) {
     const rel = angleDiff(d.az, aim.heading) * D2R;
-    const rr = clamp(d.dist / 20, 0.12, 1) * R;
+    const rr = clamp(d.dist / 28, 0.12, 1) * R;
     const x = cx + Math.sin(rel) * rr, y = cy - Math.cos(rel) * rr;
     c.fillStyle = d.type === 'tank' ? '#c084fc' : (d.type === 'fast' ? '#fbbf24' : '#f87171');
     c.beginPath(); c.arc(x, y, d.type === 'tank' ? 8 : 6, 0, Math.PI * 2); c.fill();
   }
   for (const pu of powerups) {
     const rel = angleDiff(pu.az, aim.heading) * D2R;
-    const rr = clamp(pu.dist / 20, 0.12, 1) * R;
+    const rr = clamp(pu.dist / 28, 0.12, 1) * R;
     c.fillStyle = '#4ade80';
     c.fillRect(cx + Math.sin(rel) * rr - 5, cy - Math.cos(rel) * rr - 5, 10, 10);
   }
@@ -900,7 +924,7 @@ function loop(now) {
     for (const d of drones) {
       const t = DRONE_TYPES[d.type];
       d.az = wrap180(d.baseAz + Math.sin(G.elapsed * 0.35 * t.speedMul + d.phase) * 14);
-      d.dist = Math.max(6.5, d.dist - diff.speed * t.speedMul * dt);
+      d.dist = Math.max(12, d.dist - diff.speed * t.speedMul * dt);
       const elNow = d.el + Math.sin(G.elapsed * 1.7 + d.phase) * 2.2;
       d.mesh.position.copy(posFromAzElDist(d.az, elNow, d.dist));
       d.mesh.lookAt(camera.position);
