@@ -119,7 +119,7 @@
 
   /* ---------- Weapon viewmodel + picker ---------- */
   #gunView{position:absolute;right:calc(var(--sar) - 4vw);bottom:calc(var(--sab) - 14px);
-    width:min(76vw,540px);pointer-events:none;z-index:1;--recoil:8;--recoilRot:1.6deg;
+    width:min(70vw,500px);pointer-events:none;z-index:1;--recoil:8;--recoilRot:1.6deg;
     transform:rotate(-13deg);transform-origin:86% 92%;
     filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
   #gunView svg{display:block;width:100%;height:auto;overflow:visible}
@@ -130,7 +130,7 @@
     0%{transform:rotate(-13deg) translate(0,0)}
     30%{transform:rotate(calc(-13deg + var(--recoilRot))) translate(calc(var(--recoil)*1px),calc(var(--recoil)*.6px))}
     100%{transform:rotate(-13deg) translate(0,0)}}
-  #gunFlash{opacity:0}
+  #gunFlash{opacity:0;transform:scale(var(--flashScale,1));transform-origin:16px 92px}
   #weaponChip{pointer-events:auto;cursor:pointer;margin-bottom:6px;
     background:rgba(10,15,20,.68);border:1px solid rgba(34,211,238,.55);color:var(--text);
     border-radius:999px;padding:5px 14px;font-size:13px;font-weight:800;letter-spacing:.06em;
@@ -230,120 +230,196 @@
     <div id="waveBanner">WAVE 1<small>無人機接近中</small></div>
     <div id="gunView" aria-hidden="true">
       <svg viewBox="0 0 640 240">
-        <defs>
-          <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#55606e"/><stop offset=".45" stop-color="#232a33"/><stop offset="1" stop-color="#0d1117"/>
-          </linearGradient>
-          <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#c2702e"/><stop offset=".5" stop-color="#96501d"/><stop offset="1" stop-color="#6b3410"/>
-          </linearGradient>
-          <linearGradient id="greenBody" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#4d6b2f"/><stop offset="1" stop-color="#22350f"/>
-          </linearGradient>
-          <linearGradient id="laserBody" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#2b5d75"/><stop offset=".5" stop-color="#17394d"/><stop offset="1" stop-color="#0b1c2a"/>
-          </linearGradient>
-        </defs>
-
-        <!-- AK-47 -->
-        <g id="gun-ak" class="gunGroup">
-          <polygon points="468,84 632,68 632,152 522,134 476,118" fill="url(#wood)"/>
-          <rect x="326" y="78" width="156" height="44" rx="7" fill="url(#metal)"/>
-          <rect x="342" y="66" width="124" height="15" rx="6" fill="#161c24"/>
-          <rect x="26" y="88" width="214" height="9" fill="#1a2029"/>
-          <rect x="148" y="73" width="122" height="11" rx="5" fill="#232a33"/>
-          <path d="M202,82 L336,82 L336,124 L218,120 Q202,118 202,100 Z" fill="url(#wood)"/>
-          <rect x="16" y="83" width="20" height="18" rx="3" fill="#11161e"/>
-          <path d="M74,92 L74,50 M62,92 L66,58 M86,92 L82,58" stroke="#11161e" stroke-width="7" stroke-linecap="round"/>
-          <line x1="40" y1="106" x2="220" y2="106" stroke="#39424e" stroke-width="4"/>
-          <path d="M362,120 C356,162 372,198 404,222 L440,208 C421,177 415,147 418,120 Z" fill="#1c232e" stroke="#39424e" stroke-width="2"/>
-          <polygon points="452,120 486,120 477,172 448,163" fill="url(#wood)"/>
-          <path d="M420,124 Q438,142 452,126" fill="none" stroke="#11161e" stroke-width="5"/>
-          <circle cx="470" cy="96" r="5" fill="#0b0f14"/>
-        </g>
-
-        <!-- M4 -->
-        <g id="gun-m4" class="gunGroup">
-          <polygon points="502,80 628,76 628,130 548,124 512,110" fill="#141a21"/>
-          <rect x="466" y="86" width="48" height="15" fill="#1c232e"/>
-          <rect x="316" y="76" width="164" height="46" rx="7" fill="url(#metal)"/>
-          <rect x="336" y="50" width="116" height="13" rx="6" fill="#141a21"/>
-          <rect x="346" y="62" width="12" height="16" fill="#141a21"/><rect x="430" y="62" width="12" height="16" fill="#141a21"/>
-          <rect x="148" y="79" width="176" height="36" rx="9" fill="#1a212b"/>
-          <path d="M168,88 h136 M168,98 h136 M168,108 h120" stroke="#0c1016" stroke-width="5" stroke-linecap="round"/>
-          <rect x="34" y="90" width="120" height="8" fill="#1a2029"/>
-          <polygon points="112,92 132,92 122,58" fill="#11161e"/>
-          <rect x="16" y="83" width="26" height="20" rx="3" fill="#11161e"/>
-          <path d="M24,87 v12 M32,87 v12" stroke="#39424e" stroke-width="3"/>
-          <path d="M352,120 L396,120 L407,192 L364,200 Z" fill="#1c232e" stroke="#39424e" stroke-width="2"/>
-          <polygon points="448,120 480,120 472,170 444,162" fill="#141a21"/>
-          <polygon points="232,114 252,114 258,164 238,166" fill="#141a21"/>
-          <path d="M412,124 Q430,142 446,126" fill="none" stroke="#11161e" stroke-width="5"/>
-        </g>
-
-        <!-- AWP -->
-        <g id="gun-awp" class="gunGroup">
-          <polygon points="438,82 632,72 632,154 542,140 472,120" fill="url(#greenBody)"/>
-          <rect x="520" y="66" width="96" height="18" rx="8" fill="#1d2c10"/>
-          <rect x="296" y="80" width="158" height="38" rx="7" fill="url(#metal)"/>
-          <rect x="14" y="88" width="288" height="7" fill="#161c24"/>
-          <rect x="6" y="81" width="24" height="20" rx="3" fill="#11161e"/>
-          <rect x="330" y="42" width="128" height="20" rx="10" fill="#10151c"/>
-          <circle cx="334" cy="52" r="11" fill="#0e7490"/><circle cx="334" cy="52" r="6" fill="#a5f3fc"/>
-          <circle cx="454" cy="52" r="9" fill="#1c232e"/>
-          <rect x="382" y="30" width="22" height="14" rx="3" fill="#141a21"/>
-          <rect x="356" y="60" width="12" height="22" fill="#141a21"/><rect x="420" y="60" width="12" height="22" fill="#141a21"/>
-          <line x1="452" y1="102" x2="482" y2="118" stroke="#11161e" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="486" cy="120" r="9" fill="#232a33"/>
-          <rect x="362" y="116" width="44" height="36" rx="5" fill="#1c232e"/>
-          <polygon points="452,118 484,118 476,168 448,160" fill="#22350f"/>
-          <path d="M212,104 L182,178 M212,104 L244,178" stroke="#11161e" stroke-width="7" stroke-linecap="round"/>
-          <path d="M170,178 h26 M232,178 h26" stroke="#11161e" stroke-width="6" stroke-linecap="round"/>
-        </g>
-
-        <!-- Shotgun -->
-        <g id="gun-shotgun" class="gunGroup">
-          <polygon points="460,82 632,66 632,154 526,136 474,118" fill="url(#wood)"/>
-          <rect x="326" y="74" width="140" height="50" rx="9" fill="url(#metal)"/>
-          <rect x="28" y="80" width="306" height="13" rx="6" fill="#1a2029"/>
-          <rect x="52" y="103" width="278" height="11" rx="5" fill="#232a33"/>
-          <rect x="188" y="96" width="100" height="28" rx="12" fill="url(#wood)"/>
-          <path d="M206,100 v20 M224,100 v20 M242,100 v20 M260,100 v20" stroke="#5c2c0d" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="44" cy="72" r="6" fill="#f87171"/>
-          <rect x="18" y="77" width="18" height="19" rx="3" fill="#11161e"/>
-          <polygon points="448,122 482,122 474,172 446,164" fill="url(#wood)"/>
-          <path d="M414,126 Q432,146 448,128" fill="none" stroke="#11161e" stroke-width="5"/>
-          <rect x="356" y="92" width="52" height="16" rx="4" fill="#0d1117"/>
-        </g>
-
-        <!-- Laser gun -->
-        <g id="gun-laser" class="gunGroup">
-          <polygon points="150,80 468,64 566,92 544,130 302,134 178,118" fill="url(#laserBody)" stroke="#22d3ee" stroke-width="2"/>
-          <rect x="30" y="85" width="132" height="15" rx="7" fill="#0e2a3a"/>
-          <line x1="34" y1="92" x2="160" y2="92" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
-          <ellipse cx="72" cy="92" rx="9" ry="20" fill="none" stroke="#22d3ee" stroke-width="5"/>
-          <ellipse cx="108" cy="92" rx="9" ry="24" fill="none" stroke="#22d3ee" stroke-width="5"/>
-          <ellipse cx="144" cy="92" rx="9" ry="27" fill="none" stroke="#a3e635" stroke-width="5"/>
-          <polygon points="300,66 392,34 430,64" fill="#12303f" stroke="#22d3ee" stroke-width="2"/>
-          <polygon points="300,132 386,168 428,132" fill="#12303f" stroke="#22d3ee" stroke-width="2"/>
-          <circle cx="362" cy="99" r="20" fill="#164e63" stroke="#22d3ee" stroke-width="4"/>
-          <circle cx="362" cy="99" r="9" fill="#a5f3fc"/>
-          <path d="M196,104 h92 M452,92 h64" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
-          <rect x="238" y="78" width="16" height="42" rx="5" fill="#a3e635" opacity=".85"/>
-          <polygon points="452,126 490,126 480,184 446,172" fill="#0f2c3d" stroke="#22d3ee" stroke-width="2"/>
-          <polygon points="544,88 632,66 624,140 548,128" fill="#12303f" stroke="#22d3ee" stroke-width="2"/>
-        </g>
-
-        <g id="gunFlash">
-          <polygon points="2,92 34,76 26,88 52,84 32,94 54,104 27,100 36,114" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
-          <circle cx="24" cy="94" r="10" fill="#fff7cc"/>
-        </g>
-      </svg>
+<defs>
+  <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7d8794"/><stop offset=".18" stop-color="#454f5c"/>
+    <stop offset=".45" stop-color="#252c36"/><stop offset=".78" stop-color="#141a21"/>
+    <stop offset="1" stop-color="#05080c"/></linearGradient>
+  <linearGradient id="steelFlat" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4b545f"/><stop offset=".4" stop-color="#272e38"/>
+    <stop offset="1" stop-color="#0b0f14"/></linearGradient>
+  <linearGradient id="poly" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3d454f"/><stop offset=".35" stop-color="#20262f"/>
+    <stop offset="1" stop-color="#070a0e"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d98d45"/><stop offset=".28" stop-color="#b96a28"/>
+    <stop offset=".62" stop-color="#8a4a17"/><stop offset="1" stop-color="#542a0b"/></linearGradient>
+  <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a86a33"/><stop offset=".5" stop-color="#7c471a"/>
+    <stop offset="1" stop-color="#472507"/></linearGradient>
+  <linearGradient id="greenBody" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6d8a45"/><stop offset=".4" stop-color="#435c27"/>
+    <stop offset="1" stop-color="#1c2b0e"/></linearGradient>
+  <linearGradient id="laserBody" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a7d96"/><stop offset=".35" stop-color="#23495f"/>
+    <stop offset=".75" stop-color="#122c3d"/><stop offset="1" stop-color="#060f18"/></linearGradient>
+  <radialGradient id="glass" cx=".35" cy=".3" r=".9">
+    <stop offset="0" stop-color="#d9f6ff"/><stop offset=".35" stop-color="#38b6d9"/>
+    <stop offset=".75" stop-color="#0b4a66"/><stop offset="1" stop-color="#03131d"/></radialGradient>
+  <radialGradient id="coreGlow" cx=".4" cy=".35" r=".85">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#a5f3fc"/>
+    <stop offset=".75" stop-color="#0891b2"/><stop offset="1" stop-color="#083344"/></radialGradient>
+  <radialGradient id="flashGrad" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#fef08a"/>
+    <stop offset=".65" stop-color="#f97316"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+</defs>
+<g id="gun-ak" class="gunGroup">
+  <!-- stock -->
+  <path d="M466,86 L618,66 Q632,64 632,80 L632,146 Q632,158 618,156 L524,140 Q488,132 472,116 Z" fill="url(#wood)" stroke="#2a1503" stroke-width="2"/>
+  <path d="M618,66 L632,64 L632,158 L616,156 Z" fill="#1b1f26"/>
+  <path d="M486,96 C526,93 572,99 612,95" fill="none" stroke="#5c2f0d" stroke-width="2" opacity=".45"/><path d="M492,112 C532,109 566,115 606,111" fill="none" stroke="#5c2f0d" stroke-width="2" opacity=".45"/><path d="M512,128 C552,125 560,131 600,127" fill="none" stroke="#5c2f0d" stroke-width="2" opacity=".45"/>
+  <line x1="480" y1="82" x2="610" y2="82" stroke="#e8eef4" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  <!-- receiver -->
+  <rect x="322" y="76" width="162" height="48" rx="8" fill="url(#steel)" stroke="#04070a" stroke-width="2"/>
+  <path d="M330,76 L472,76 L466,64 L342,64 Q330,64 330,76Z" fill="url(#steelFlat)" stroke="#04070a"/>
+  <line x1="334" y1="80" x2="476" y2="80" stroke="#e8eef4" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  <rect x="392" y="88" width="52" height="17" rx="3" fill="#0a0e13" opacity=".85"/>
+  <circle cx="344" cy="94" r="4" fill="#0a0e13"/><circle cx="344" cy="112" r="4" fill="#0a0e13"/>
+  <circle cx="462" cy="112" r="4" fill="#0a0e13"/><circle cx="356" cy="70" r="3.5" fill="#0a0e13"/>
+  <path d="M448,92 L414,116" stroke="#0a0e13" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="450" cy="91" r="6" fill="#39424e" stroke="#0a0e13"/>
+  <rect x="438" y="98" width="26" height="9" rx="4" fill="#39424e" stroke="#0a0e13"/>
+  <path d="M330,66 l10,-12 h22 l6,12Z" fill="#141a21" stroke="#04070a"/>
+  <!-- barrel / gas / handguard -->
+  <rect x="30" y="87" width="300" height="10" fill="url(#steel)"/>
+  <rect x="150" y="70" width="176" height="13" rx="6" fill="url(#steelFlat)"/>
+  <path d="M196,82 L330,82 L330,126 L220,122 Q198,120 196,102Z" fill="url(#wood)" stroke="#2a1503" stroke-width="2"/>
+  <path d="M214,74 L326,74 L326,86 L214,86Z" fill="url(#woodDark)"/>
+  <path d="M212,98 C252,95 280,101 320,97" fill="none" stroke="#5c2f0d" stroke-width="2" opacity=".45"/><path d="M214,110 C254,107 278,113 318,109" fill="none" stroke="#5c2f0d" stroke-width="2" opacity=".45"/>
+  <rect x="196" y="80" width="10" height="44" fill="#141a21"/><rect x="320" y="80" width="10" height="46" fill="#141a21"/>
+  <line x1="44" y1="108" x2="214" y2="108" stroke="#39424e" stroke-width="4"/>
+  <path d="M142,96 L146,74 L164,74 L168,96Z" fill="url(#steelFlat)" stroke="#04070a"/>
+  <path d="M64,92 L68,60 M84,92 L80,60" stroke="#10151c" stroke-width="6" stroke-linecap="round"/>
+  <rect x="72" y="54" width="4" height="38" fill="#10151c"/><circle cx="74" cy="56" r="3" fill="#39424e"/>
+  <rect x="14" y="81" width="24" height="21" rx="4" fill="url(#steelFlat)" stroke="#04070a"/>
+  <path d="M20,85 v13 M28,85 v13" stroke="#05080c" stroke-width="3"/>
+  <!-- magazine / grip / trigger -->
+  <path d="M360,122 C352,164 368,204 402,228 L442,212 C422,180 414,150 416,122Z" fill="url(#steelFlat)" stroke="#04070a" stroke-width="2"/>
+  <path d="M362,146 C386,152 404,150 416,144 M366,172 C390,180 410,176 424,168 M378,198 C398,206 416,202 430,194" fill="none" stroke="#05080c" stroke-width="4" opacity=".7"/>
+  <path d="M398,224 L444,208 L450,220 L406,236Z" fill="#141a21"/>
+  <path d="M450,122 L488,122 L478,178 Q476,188 464,186 L446,180Z" fill="url(#woodDark)" stroke="#2a1503" stroke-width="2"/>
+  <path d="M456,140 l22,4 M454,156 l22,4 M452,170 l20,4" stroke="#3a1d05" stroke-width="3" opacity=".6"/>
+  <path d="M416,126 Q434,150 452,128" fill="none" stroke="#0a0e13" stroke-width="6"/>
+  <path d="M436,128 q4,12 -4,18" fill="none" stroke="#39424e" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g id="gun-m4" class="gunGroup">
+  <path d="M512,78 L622,72 Q632,72 632,84 L632,126 Q632,136 620,134 L548,128 L516,112Z" fill="url(#poly)" stroke="#04070a" stroke-width="2"/>
+  <path d="M540,92 h74 M540,106 h66" stroke="#05080c" stroke-width="5" opacity=".65"/>
+  <rect x="474" y="86" width="46" height="16" fill="url(#steelFlat)"/>
+  <rect x="314" y="74" width="168" height="48" rx="8" fill="url(#steel)" stroke="#04070a" stroke-width="2"/>
+  <rect x="332" y="50" width="132" height="15" rx="4" fill="url(#steelFlat)" stroke="#04070a"/><rect x="342" y="52" width="7" height="12" fill="#05080c"/><rect x="356" y="52" width="7" height="12" fill="#05080c"/><rect x="370" y="52" width="7" height="12" fill="#05080c"/><rect x="384" y="52" width="7" height="12" fill="#05080c"/><rect x="398" y="52" width="7" height="12" fill="#05080c"/><rect x="412" y="52" width="7" height="12" fill="#05080c"/><rect x="426" y="52" width="7" height="12" fill="#05080c"/><rect x="440" y="52" width="7" height="12" fill="#05080c"/>
+  <rect x="420" y="34" width="30" height="18" rx="4" fill="#141a21" stroke="#04070a"/>
+  <circle cx="435" cy="43" r="6" fill="#05080c"/>
+  <line x1="322" y1="79" x2="474" y2="79" stroke="#e8eef4" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  <rect x="372" y="86" width="54" height="20" rx="3" fill="#0a0e13"/>
+  <path d="M378,96 h42" stroke="#39424e" stroke-width="3"/>
+  <circle cx="338" cy="94" r="4" fill="#0a0e13"/><circle cx="338" cy="112" r="4" fill="#0a0e13"/>
+  <path d="M452,104 l18,10 -8,12 -16,-8Z" fill="#141a21"/>
+  <rect x="460" y="66" width="34" height="10" rx="5" fill="#141a21"/>
+  <rect x="150" y="78" width="172" height="38" rx="10" fill="url(#poly)" stroke="#04070a" stroke-width="2"/>
+  <circle cx="176" cy="92" r="4" fill="#05080c"/><circle cx="176" cy="108" r="4" fill="#05080c"/><circle cx="198" cy="92" r="4" fill="#05080c"/><circle cx="198" cy="108" r="4" fill="#05080c"/><circle cx="220" cy="92" r="4" fill="#05080c"/><circle cx="220" cy="108" r="4" fill="#05080c"/><circle cx="242" cy="92" r="4" fill="#05080c"/><circle cx="242" cy="108" r="4" fill="#05080c"/><circle cx="264" cy="92" r="4" fill="#05080c"/><circle cx="264" cy="108" r="4" fill="#05080c"/><circle cx="286" cy="92" r="4" fill="#05080c"/><circle cx="286" cy="108" r="4" fill="#05080c"/><line x1="160" y1="83" x2="312" y2="83" stroke="#e8eef4" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  <rect x="36" y="89" width="118" height="9" fill="url(#steel)"/>
+  <path d="M112,94 L132,94 L122,56Z" fill="#10151c" stroke="#04070a"/>
+  <rect x="118" y="48" width="8" height="16" fill="#10151c"/>
+  <rect x="14" y="81" width="30" height="22" rx="4" fill="url(#steelFlat)" stroke="#04070a"/>
+  <path d="M21,85 v14 M29,85 v14 M37,85 v14" stroke="#05080c" stroke-width="3"/>
+  <path d="M350,120 L398,120 L410,196 Q411,206 400,207 L366,208 Q357,208 356,198Z" fill="url(#steelFlat)" stroke="#04070a" stroke-width="2"/>
+  <path d="M354,142 h50 M357,164 h50 M360,186 h48" stroke="#05080c" stroke-width="4" opacity=".7"/>
+  <path d="M448,120 L482,120 L474,176 Q472,186 460,184 L444,178Z" fill="url(#poly)" stroke="#04070a" stroke-width="2"/>
+  <path d="M452,140 l22,3 M450,156 l22,3" stroke="#05080c" stroke-width="3" opacity=".7"/>
+  <path d="M230,114 L254,114 L262,168 Q263,178 252,178 L240,178 Q232,178 231,168Z" fill="url(#poly)" stroke="#04070a"/>
+  <path d="M410,124 Q430,148 448,126" fill="none" stroke="#0a0e13" stroke-width="6"/>
+  <path d="M430,128 q4,12 -4,18" fill="none" stroke="#39424e" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g id="gun-awp" class="gunGroup">
+  <path d="M440,84 L616,68 Q632,66 632,82 L632,150 Q632,162 616,160 L540,144 Q486,134 462,116Z" fill="url(#greenBody)" stroke="#101c05" stroke-width="2"/>
+  <path d="M522,78 L610,64 Q622,62 622,74 L620,88 L530,92Z" fill="#2c4416" stroke="#101c05"/>
+  <line x1="470" y1="82" x2="606" y2="82" stroke="#e8eef4" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  <path d="M500,118 q40,10 92,16" stroke="#101c05" stroke-width="3" fill="none" opacity=".5"/>
+  <rect x="292" y="78" width="162" height="42" rx="8" fill="url(#steel)" stroke="#04070a" stroke-width="2"/>
+  <line x1="300" y1="83" x2="446" y2="83" stroke="#e8eef4" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  <rect x="322" y="66" width="104" height="12" rx="4" fill="#141a21"/>
+  <!-- scope -->
+  <rect x="318" y="38" width="150" height="24" rx="12" fill="url(#steelFlat)" stroke="#04070a" stroke-width="2"/>
+  <ellipse cx="322" cy="50" rx="13" ry="14" fill="url(#glass)" stroke="#04070a" stroke-width="2"/>
+  <circle cx="317" cy="44" r="4" fill="#ffffff" opacity=".9"/>
+  <ellipse cx="464" cy="50" rx="10" ry="12" fill="#10151c" stroke="#04070a"/>
+  <rect x="382" y="24" width="26" height="16" rx="4" fill="#141a21" stroke="#04070a"/>
+  <path d="M388,28 v8 M396,28 v8 M404,28 v8" stroke="#39424e" stroke-width="2"/>
+  <circle cx="440" cy="50" r="10" fill="#141a21" stroke="#04070a"/>
+  <rect x="348" y="60" width="14" height="20" fill="#141a21"/><rect x="416" y="60" width="14" height="20" fill="#141a21"/>
+  <!-- barrel + brake -->
+  <path d="M34,86 L300,84 L300,96 L34,98Z" fill="url(#steel)"/>
+  <line x1="44" y1="88" x2="292" y2="88" stroke="#e8eef4" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  <rect x="4" y="78" width="38" height="27" rx="5" fill="url(#steelFlat)" stroke="#04070a" stroke-width="2"/>
+  <path d="M13,82 v19 M23,82 v19 M33,82 v19" stroke="#05080c" stroke-width="4"/>
+  <path d="M452,100 L484,118" stroke="#10151c" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="490" cy="122" r="11" fill="url(#steelFlat)" stroke="#04070a"/>
+  <rect x="356" y="118" width="48" height="42" rx="6" fill="url(#steelFlat)" stroke="#04070a" stroke-width="2"/>
+  <path d="M362,134 h36 M362,148 h36" stroke="#05080c" stroke-width="3" opacity=".7"/>
+  <path d="M450,118 L486,118 L477,174 Q475,184 463,182 L446,176Z" fill="url(#greenBody)" stroke="#101c05" stroke-width="2"/>
+  <path d="M410,122 Q430,146 450,124" fill="none" stroke="#0a0e13" stroke-width="6"/>
+  <path d="M212,104 L176,184 M216,104 L252,184" stroke="#10151c" stroke-width="8" stroke-linecap="round"/>
+  <path d="M162,184 h30 M238,184 h30" stroke="#10151c" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="214" cy="104" r="8" fill="#1c232e" stroke="#04070a"/>
+</g>
+<g id="gun-shotgun" class="gunGroup">
+  <path d="M458,84 L618,64 Q632,62 632,78 L632,150 Q632,162 616,160 L524,140 Q486,132 470,114Z" fill="url(#wood)" stroke="#2a1503" stroke-width="2"/>
+  <path d="M618,64 L632,62 L632,162 L616,160Z" fill="#1b1f26"/>
+  <path d="M486,94 C526,91 572,97 612,93" fill="none" stroke="#5c2f0d" stroke-width="2" opacity=".45"/><path d="M492,112 C532,109 566,115 606,111" fill="none" stroke="#5c2f0d" stroke-width="2" opacity=".45"/><path d="M512,128 C552,125 560,131 600,127" fill="none" stroke="#5c2f0d" stroke-width="2" opacity=".45"/><line x1="478" y1="80" x2="610" y2="80" stroke="#e8eef4" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  <rect x="322" y="72" width="146" height="54" rx="10" fill="url(#steel)" stroke="#04070a" stroke-width="2"/>
+  <line x1="330" y1="78" x2="460" y2="78" stroke="#e8eef4" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  <rect x="352" y="88" width="58" height="20" rx="4" fill="#0a0e13"/>
+  <path d="M358,98 h46" stroke="#39424e" stroke-width="3"/>
+  <rect x="356" y="118" width="52" height="10" rx="4" fill="#0a0e13" opacity=".8"/>
+  <circle cx="338" cy="92" r="4" fill="#0a0e13"/><circle cx="446" cy="114" r="4" fill="#0a0e13"/>
+  <rect x="30" y="78" width="300" height="15" rx="7" fill="url(#steel)"/>
+  <line x1="40" y1="81" x2="320" y2="81" stroke="#e8eef4" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+  <rect x="52" y="104" width="276" height="12" rx="6" fill="url(#steelFlat)"/>
+  <rect x="186" y="94" width="118" height="32" rx="14" fill="url(#wood)" stroke="#2a1503" stroke-width="2"/>
+  <path d="M204,98 v24" stroke="#3a1d05" stroke-width="5" stroke-linecap="round" opacity=".65"/><path d="M220,98 v24" stroke="#3a1d05" stroke-width="5" stroke-linecap="round" opacity=".65"/><path d="M236,98 v24" stroke="#3a1d05" stroke-width="5" stroke-linecap="round" opacity=".65"/><path d="M252,98 v24" stroke="#3a1d05" stroke-width="5" stroke-linecap="round" opacity=".65"/><path d="M268,98 v24" stroke="#3a1d05" stroke-width="5" stroke-linecap="round" opacity=".65"/><path d="M284,98 v24" stroke="#3a1d05" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+  <rect x="16" y="75" width="24" height="22" rx="5" fill="url(#steelFlat)" stroke="#04070a"/>
+  <circle cx="46" cy="70" r="6" fill="#f87171" stroke="#7f1d1d"/>
+  <rect x="42" y="72" width="7" height="8" fill="#141a21"/>
+  <path d="M446,124 L484,124 L475,180 Q473,190 461,188 L443,182Z" fill="url(#woodDark)" stroke="#2a1503" stroke-width="2"/>
+  <path d="M452,142 l22,4 M450,158 l22,4" stroke="#3a1d05" stroke-width="3" opacity=".6"/>
+  <path d="M408,128 Q428,152 448,130" fill="none" stroke="#0a0e13" stroke-width="6"/>
+  <path d="M428,132 q4,12 -4,18" fill="none" stroke="#39424e" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g id="gun-laser" class="gunGroup">
+  <path d="M536,86 L624,62 Q634,59 632,74 L626,142 Q625,154 612,152 L548,132Z" fill="url(#laserBody)" stroke="#0e7490" stroke-width="2"/>
+  <path d="M560,96 l52,-14 M558,116 l54,-8" stroke="#22d3ee" stroke-width="4" opacity=".55" stroke-linecap="round"/>
+  <path d="M150,78 L470,60 Q540,58 562,88 L548,128 Q540,140 512,140 L300,138 L176,120 Q150,114 150,96Z" fill="url(#laserBody)" stroke="#0e7490" stroke-width="2"/>
+  <path d="M168,82 L470,66" stroke="#cffafe" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+  <path d="M190,124 L500,128" stroke="#04121c" stroke-width="5" opacity=".7" stroke-linecap="round"/>
+  <rect x="28" y="84" width="132" height="17" rx="8" fill="#0a2434" stroke="#0e7490"/>
+  <line x1="34" y1="92" x2="158" y2="92" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="70" cy="92" rx="10" ry="22" fill="none" stroke="#22d3ee" stroke-width="6"/>
+  <ellipse cx="106" cy="92" rx="10" ry="26" fill="none" stroke="#22d3ee" stroke-width="6"/>
+  <ellipse cx="142" cy="92" rx="10" ry="30" fill="none" stroke="#a3e635" stroke-width="6"/>
+  <path d="M296,64 L392,28 L436,62Z" fill="url(#laserBody)" stroke="#0e7490" stroke-width="2"/>
+  <path d="M296,134 L388,174 L432,134Z" fill="url(#laserBody)" stroke="#0e7490" stroke-width="2"/>
+  <circle cx="364" cy="99" r="24" fill="#0b2c3d" stroke="#22d3ee" stroke-width="4"/>
+  <circle cx="364" cy="99" r="14" fill="url(#coreGlow)"/>
+  <rect x="234" y="74" width="18" height="50" rx="6" fill="#a3e635" opacity=".9"/>
+  <rect x="238" y="78" width="5" height="42" rx="2" fill="#ecfccb"/>
+  <path d="M198,104 h84 M452,90 h62 M452,110 h52" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <circle cx="486" cy="78" r="5" fill="#a3e635"/><circle cx="506" cy="78" r="5" fill="#22d3ee"/>
+  <path d="M450,134 L492,134 L481,192 Q479,202 467,200 L444,192Z" fill="url(#laserBody)" stroke="#0e7490" stroke-width="2"/>
+  <path d="M456,152 l24,4 M454,168 l24,4" stroke="#22d3ee" stroke-width="3" opacity=".5"/>
+</g>
+<g id="gunFlash">
+  <circle cx="16" cy="92" r="34" fill="url(#flashGrad)"/>
+  <polygon points="-38,92 2,84 10,66 16,84 34,58 24,84 52,76 28,90 58,92 28,96 52,110 24,100 34,126 16,100 8,118 2,100" fill="#f97316" opacity=".95"/>
+  <polygon points="-22,92 4,87 14,74 18,87 36,72 25,89 44,92 25,95 36,110 18,97 12,110 4,97" fill="#fde047"/>
+  <circle cx="14" cy="92" r="11" fill="#ffffff"/>
+</g>
+</svg>
     </div>
     <div id="radarWrap"><canvas id="radar" width="208" height="208"></canvas></div>
     <div id="heatWrap">
       <button id="weaponChip" title="點一下換武器">🔫 AK-47 ⇄</button>
-      <div id="heatLabel">雷射熱量</div>
+      <div id="heatLabel">槍管熱量</div>
       <div id="heatBarWrap"><div id="heatBar"></div></div>
     </div>
     <button id="fireBtn">射擊</button>
@@ -360,7 +436,7 @@
         <path d="M50 2v22M50 76v22M2 50h22M76 50h22" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
       </svg>
       <h1><span class="rm">RM</span> 雷射戰場</h1>
-      <p class="subtitle">手機就是雷射槍！轉身瞄準四面八方飛來的無人機，<br>別讓它們把你打爆。</p>
+      <p class="subtitle">手機就是你的槍！無人機從正前方飛來，<br>瞄準它們，別讓它們把你打爆。</p>
       <div class="bestLine" id="bestLine"></div>
       <div class="weaponLabel">選 擇 武 器</div>
       <div class="weaponRow" id="weaponRow">
@@ -378,7 +454,7 @@
       </div>
       <p class="safety">⚠ 遊玩時請注意周圍環境，不要邊走邊玩、不要倒退走。<br>
       開始時會請求相機與動作感應權限；不允許也能用拖曳模式玩。</p>
-      <div class="version">RM 雷射戰場 網頁試玩版 v2026.12.20-3</div>
+      <div class="version">RM 雷射戰場 網頁試玩版 v2026.12.20-4</div>
     </div>
   </div>
 
@@ -486,15 +562,15 @@ const DIFF = {
 /* ================= weapons ================= */
 const WEAPONS = {
   ak:      { name: 'AK-47',  stat: '均衡｜傷害 1・射速中・過熱中・後座中',
-             damage: 1, cooldown: 0.15, heat: 9,    recoil: 9,  recoilRot: 1.7, beam: 0xfbbf24, beamWidth: 0.035, threshBonus: 3.2 },
+             damage: 1, cooldown: 0.15, heat: 9,    recoil: 9,  recoilRot: 1.7, beam: 0xfbbf24, beamWidth: 0.035, threshBonus: 3.2, kind: 'ballistic', flash: 1 },
   m4:      { name: 'M4',     stat: '快速連射｜傷害 1・射速快・過熱低・後座小',
-             damage: 1, cooldown: 0.09, heat: 6,    recoil: 5,  recoilRot: 0.9, beam: 0xfde68a, beamWidth: 0.03,  threshBonus: 3.2 },
+             damage: 1, cooldown: 0.09, heat: 6,    recoil: 5,  recoilRot: 0.9, beam: 0xfde68a, beamWidth: 0.03,  threshBonus: 3.2, kind: 'ballistic', flash: 0.85 },
   awp:     { name: 'AWP 狙擊', stat: '一發高傷｜傷害 3・射速慢・過熱高・要瞄準',
-             damage: 3, cooldown: 0.95, heat: 34,   recoil: 20, recoilRot: 3.6, beam: 0xf87171, beamWidth: 0.06,  threshBonus: 1.6 },
+             damage: 3, cooldown: 0.95, heat: 34,   recoil: 20, recoilRot: 3.6, beam: 0xf87171, beamWidth: 0.06,  threshBonus: 1.6, kind: 'ballistic', flash: 1.7 },
   shotgun: { name: '霰彈槍', stat: '範圍散射｜一發打中範圍內全部・射速慢・過熱高',
-             damage: 1, cooldown: 0.7,  heat: 26,   recoil: 18, recoilRot: 3.2, beam: 0xfb923c, beamWidth: 0.028, threshBonus: 3.2, spread: 1.9 },
+             damage: 1, cooldown: 0.7,  heat: 26,   recoil: 18, recoilRot: 3.2, beam: 0xfb923c, beamWidth: 0.028, threshBonus: 3.2, spread: 1.9, kind: 'ballistic', flash: 1.55 },
   laser:   { name: '雷射槍', stat: '低過熱｜傷害 1・射速快・幾乎不過熱・後座小',
-             damage: 1, cooldown: 0.11, heat: 4.5,  recoil: 4,  recoilRot: 0.7, beam: 0x22d3ee, beamWidth: 0.045, threshBonus: 3.2 }
+             damage: 1, cooldown: 0.11, heat: 4.5,  recoil: 4,  recoilRot: 0.7, beam: 0x22d3ee, beamWidth: 0.045, threshBonus: 3.2, kind: 'laser', flash: 0.9 }
 };
 const WEAPON_ORDER = ['ak', 'm4', 'awp', 'shotgun', 'laser'];
 function currentWeapon() { return WEAPONS[settings.weapon] || WEAPONS.ak; }
@@ -511,7 +587,7 @@ function refreshWeaponUI() {
   const sel = $('setWeapon'); if (sel) sel.value = settings.weapon;
   const chip = $('weaponChip'); if (chip) chip.textContent = '🔫 ' + w.name + ' ⇄';
   const gv = $('gunView');
-  if (gv) { gv.style.setProperty('--recoil', w.recoil); gv.style.setProperty('--recoilRot', w.recoilRot + 'deg'); }
+  if (gv) { gv.style.setProperty('--recoil', w.recoil); gv.style.setProperty('--recoilRot', w.recoilRot + 'deg'); gv.style.setProperty('--flashScale', w.flash || 1); }
 }
 function setWeapon(id, announce) {
   if (!WEAPONS[id]) return;
@@ -542,8 +618,28 @@ function tone(f1, f2, dur, type, vol) {
   o.connect(g).connect(audioCtx.destination);
   o.start(t); o.stop(t + dur + 0.02);
 }
+function noiseBurst(dur, vol, freq) {
+  if (!settings.sound || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(audioCtx.destination);
+  src.start(t);
+}
 const sfx = {
-  shoot:   () => tone(1400, 300, 0.12, 'sawtooth', 0.05),
+  shoot: (w) => {
+    if (w && w.kind === 'laser') { tone(1600, 320, 0.13, 'sawtooth', 0.05); return; }
+    const heavy = w && (w.recoil >= 14);
+    noiseBurst(heavy ? 0.22 : 0.13, heavy ? 0.30 : 0.20, heavy ? 900 : 1800);
+    tone(heavy ? 110 : 150, 45, heavy ? 0.22 : 0.13, 'triangle', heavy ? 0.22 : 0.14);
+  },
   hit:     () => tone(900, 900, 0.06, 'square', 0.07),
   explode: () => { tone(300, 40, 0.4, 'sawtooth', 0.14); tone(120, 30, 0.5, 'triangle', 0.16); },
   hurt:    () => tone(220, 90, 0.25, 'square', 0.12),
@@ -612,9 +708,9 @@ function posFromAzElDist(az, el, dist) {
 
 /* ================= drones ================= */
 const DRONE_TYPES = {
-  normal: { hp: 2, radius: 0.72, score: 100, color: 0xf87171, emissive: 0x991b1b, speedMul: 1 },
-  fast:   { hp: 1, radius: 0.5,  score: 150, color: 0xfbbf24, emissive: 0x92400e, speedMul: 1.9 },
-  tank:   { hp: 7, radius: 1.25, score: 300, color: 0xc084fc, emissive: 0x6b21a8, speedMul: 0.55 }
+  normal: { hp: 2, radius: 0.58, score: 100, color: 0xf87171, emissive: 0x991b1b, speedMul: 1 },
+  fast:   { hp: 1, radius: 0.42,  score: 150, color: 0xfbbf24, emissive: 0x92400e, speedMul: 1.9 },
+  tank:   { hp: 7, radius: 0.95, score: 300, color: 0xc084fc, emissive: 0x6b21a8, speedMul: 0.55 }
 };
 function makeDroneMesh(type) {
   const t = DRONE_TYPES[type];
@@ -653,14 +749,15 @@ function spawnDrone() {
   const mesh = makeDroneMesh(type);
   const d = {
     type, mesh, hp: t.hp, maxHp: t.hp, radius: t.radius,
-    az: wrap180(aim.heading + rand(-150, 150)),
-    el: rand(-2, 32), dist: rand(19, 27),
+    az: wrap180(aim.heading + rand(-16, 16)),
+    el: rand(0, 22), dist: rand(32, 44), age: 0,
     baseAz: 0, phase: rand(0, Math.PI * 2),
     driftSpeed: rand(2.5, 6) * (Math.random() < 0.5 ? -1 : 1) * t.speedMul,
     fireTimer: rand(2.2, 4.5), telegraph: 0, flash: 0
   };
   d.baseAz = d.az;
   mesh.position.copy(posFromAzElDist(d.az, d.el, d.dist));
+  mesh.scale.setScalar(0.3);
   scene.add(mesh);
   drones.push(d);
 }
@@ -683,8 +780,9 @@ function spawnPowerup() {
   const mesh = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.55),
     new THREE.MeshStandardMaterial({ color: 0x111827, emissive: p.color, emissiveIntensity: 1.1, roughness: 0.25 }));
-  const pu = { type, mesh, az: wrap180(aim.heading + rand(-70, 70)), el: rand(4, 26), dist: 17, life: 14, phase: rand(0, 6) };
+  const pu = { type, mesh, az: wrap180(aim.heading + rand(-14, 14)), el: rand(2, 22), dist: 28, life: 14, age: 0, phase: rand(0, 6) };
   mesh.position.copy(posFromAzElDist(pu.az, pu.el, pu.dist));
+  mesh.scale.setScalar(0.3);
   scene.add(mesh);
   powerups.push(pu);
   toast('道具出現：射擊發光方塊取得「' + p.label + '」');
@@ -708,6 +806,38 @@ function spawnBeam(from, to, color, life, width) {
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
   scene.add(mesh);
   beams.push({ mesh, life: life || 0.09, maxLife: life || 0.09 });
+}
+function spawnTracer(from, to, color, width) {
+  const dir = new THREE.Vector3().subVectors(to, from);
+  const len = dir.length();
+  const seg = Math.min(3.6, len * 0.4);
+  const geo = new THREE.CylinderGeometry(width || 0.035, (width || 0.035) * 0.4, seg, 6, 1, true);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.98, blending: THREE.AdditiveBlending, depthWrite: false });
+  const mesh = new THREE.Mesh(geo, mat);
+  const dirN = dir.clone().normalize();
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirN);
+  mesh.position.copy(from);
+  scene.add(mesh);
+  const dur = clamp(len / 320, 0.06, 0.15);
+  beams.push({ mesh, kind: 'tracer', from: from.clone(), dirN, len, seg, t: 0, dur, life: dur, maxLife: dur });
+}
+function fireVisual(from, to, w, rapid) {
+  if (w.kind === 'laser') {
+    spawnBeam(from, to, rapid ? 0xa3e635 : w.beam, 0.09, w.beamWidth);
+    return;
+  }
+  const color = rapid ? 0xd9f99d : 0xffb03a;
+  if (w.spread) {
+    // shotgun pellets with slight spread around the aim point
+    for (let i = 0; i < 8; i++) {
+      const end = to.clone();
+      end.x += rand(-1.1, 1.1); end.y += rand(-0.8, 0.8); end.z += rand(-0.6, 0.6);
+      spawnTracer(from, end, color, 0.026);
+    }
+  } else {
+    spawnTracer(from, to, color, w.beamWidth);
+    spawnTracer(from, to, 0xfff3c4, w.beamWidth * 0.45);
+  }
 }
 function spawnBurst(pos, color) {
   const N = 42;
@@ -752,7 +882,7 @@ function shoot() {
   G.shots++;
   G.heat = clamp(G.heat + w.heat * (rapid ? 0.5 : 1), 0, 100);
   if (G.heat >= 100) { G.overheated = true; toast('武器過熱！等冷卻'); sfx.overheat(); vibrate([40, 40, 40]); }
-  sfx.shoot(); vibrate(w.recoil >= 14 ? [26, 18, 26] : 12);
+  sfx.shoot(w); vibrate(w.recoil >= 14 ? [26, 18, 26] : 12);
   flashEl($('muzzle'), 0.85);
   const gv = $('gunView');
   gv.classList.remove('recoil'); void gv.offsetWidth; gv.classList.add('recoil');
@@ -777,13 +907,12 @@ function shoot() {
   }
 
   const from = camera.localToWorld(new THREE.Vector3(0.28, -0.34, -0.7));
-  const beamColor = rapid ? 0xa3e635 : w.beam;
   const bestDroneRatio = droneRatios.length ? droneRatios[0].ratio : Infinity;
   // powerup wins only if it is the single best-aimed target
   if (bestPower && bestPowerRatio < bestDroneRatio) {
     G.hits++;
     const hm = $('hitmarker'); hm.classList.remove('show'); void hm.offsetWidth; hm.classList.add('show');
-    spawnBeam(from, bestPower.mesh.position.clone(), beamColor, 0.09, w.beamWidth);
+    fireVisual(from, bestPower.mesh.position.clone(), w, rapid);
     hitPowerup(bestPower);
     return;
   }
@@ -793,11 +922,11 @@ function shoot() {
   if (hitList.length) {
     G.hits++;
     const hm = $('hitmarker'); hm.classList.remove('show'); void hm.offsetWidth; hm.classList.add('show');
-    hitList.slice(0, 6).forEach(d =>
-      spawnBeam(from, d.mesh.position.clone(), beamColor, 0.09, w.beamWidth));
+    if (w.spread) fireVisual(from, hitList[0].mesh.position.clone(), w, rapid);
+    else hitList.slice(0, 6).forEach(d => fireVisual(from, d.mesh.position.clone(), w, rapid));
     for (const d of hitList) hitDrone(d, w.damage);
   } else {
-    spawnBeam(from, posFromAzElDist(aim.heading, aim.pitch, 34), beamColor, 0.09, w.beamWidth);
+    fireVisual(from, posFromAzElDist(aim.heading, aim.pitch, 58), w, rapid);
   }
 }
 function hitDrone(d, dmg) {
@@ -1048,14 +1177,14 @@ function drawRadar() {
   c.closePath(); c.fill();
   for (const d of drones) {
     const rel = angleDiff(d.az, aim.heading) * D2R;
-    const rr = clamp(d.dist / 28, 0.12, 1) * R;
+    const rr = clamp(d.dist / 46, 0.12, 1) * R;
     const x = cx + Math.sin(rel) * rr, y = cy - Math.cos(rel) * rr;
     c.fillStyle = d.type === 'tank' ? '#c084fc' : (d.type === 'fast' ? '#fbbf24' : '#f87171');
     c.beginPath(); c.arc(x, y, d.type === 'tank' ? 8 : 6, 0, Math.PI * 2); c.fill();
   }
   for (const pu of powerups) {
     const rel = angleDiff(pu.az, aim.heading) * D2R;
-    const rr = clamp(pu.dist / 28, 0.12, 1) * R;
+    const rr = clamp(pu.dist / 46, 0.12, 1) * R;
     c.fillStyle = '#4ade80';
     c.fillRect(cx + Math.sin(rel) * rr - 5, cy - Math.cos(rel) * rr - 5, 10, 10);
   }
@@ -1073,7 +1202,7 @@ function updateHUD() {
   $('waveValue').textContent = G.wave;
   $('heatBar').style.width = G.heat + '%';
   $('heatWrap').classList.toggle('overheated', G.overheated);
-  $('heatLabel').textContent = G.overheated ? '過熱！冷卻中…' : '雷射熱量';
+  $('heatLabel').textContent = G.overheated ? '過熱！冷卻中…' : '槍管熱量';
   fireBtn.classList.toggle('overheated', G.overheated);
   $('crosshair').classList.toggle('shielded', G.elapsed < G.shieldUntil);
   let chips = '';
@@ -1108,7 +1237,7 @@ function loop(now) {
     // heat / cooldown / auto-fire
     G.fireCooldown = Math.max(0, G.fireCooldown - dt);
     G.heat = clamp(G.heat - (G.overheated ? 34 : 30) * dt, 0, 100);
-    if (G.overheated && G.heat < 30) { G.overheated = false; toast('雷射冷卻完成'); }
+    if (G.overheated && G.heat < 30) { G.overheated = false; toast('冷卻完成'); }
     if (G.firingHeld) shoot();
     if (G.comboTimer > 0) { G.comboTimer -= dt; if (G.comboTimer <= 0) G.combo = 0; }
 
@@ -1135,6 +1264,7 @@ function loop(now) {
     if (G.powerTimer <= 0) { spawnPowerup(); G.powerTimer = rand(16, 24); }
     for (const pu of [...powerups]) {
       pu.life -= dt;
+      if (pu.age < 0.6) { pu.age += dt; const k = Math.min(1, pu.age / 0.6); pu.mesh.scale.setScalar(0.3 + 0.7 * k); }
       pu.mesh.rotation.y += dt * 2.2; pu.mesh.rotation.x += dt * 1.1;
       pu.mesh.position.copy(posFromAzElDist(pu.az, pu.el + Math.sin(G.elapsed * 2 + pu.phase) * 1.6, pu.dist));
       if (pu.life <= 0) { scene.remove(pu.mesh); powerups = powerups.filter(x => x !== pu); }
@@ -1143,8 +1273,9 @@ function loop(now) {
     // drones
     for (const d of drones) {
       const t = DRONE_TYPES[d.type];
-      d.az = wrap180(d.baseAz + Math.sin(G.elapsed * 0.35 * t.speedMul + d.phase) * 14);
-      d.dist = Math.max(12, d.dist - diff.speed * t.speedMul * dt);
+      if (d.age < 0.6) { d.age += dt; const k = Math.min(1, d.age / 0.6); d.mesh.scale.setScalar(0.3 + 0.7 * k); }
+      d.az = wrap180(d.baseAz + Math.sin(G.elapsed * 0.35 * t.speedMul + d.phase) * 7);
+      d.dist = Math.max(26, d.dist - diff.speed * t.speedMul * dt);
       const elNow = d.el + Math.sin(G.elapsed * 1.7 + d.phase) * 2.2;
       d.mesh.position.copy(posFromAzElDist(d.az, elNow, d.dist));
       d.mesh.lookAt(camera.position);
@@ -1170,7 +1301,7 @@ function loop(now) {
         d.fireTimer = rand(diff.fireInterval[0], diff.fireInterval[1]) * clamp(d.dist / 14, 0.7, 1.3);
         const from = d.mesh.position.clone();
         const to = camera.localToWorld(new THREE.Vector3(rand(-0.2, 0.2), -0.25, -0.6));
-        spawnBeam(from, to, 0xef4444, 0.16);
+        spawnTracer(from, to, 0xff5544, 0.05);
         damagePlayer(diff.dmg, d.az);
         if (!G.playing) break;
       }
@@ -1181,7 +1312,14 @@ function loop(now) {
   // effects always animate
   for (const b of [...beams]) {
     b.life -= dt;
-    b.mesh.material.opacity = Math.max(0, b.life / b.maxLife) * 0.95;
+    if (b.kind === 'tracer') {
+      b.t += dt;
+      const head = Math.min(1, b.t / b.dur) * (b.len + b.seg);
+      b.mesh.position.copy(b.from).addScaledVector(b.dirN, head - b.seg / 2);
+      b.mesh.material.opacity = 0.98;
+    } else {
+      b.mesh.material.opacity = Math.max(0, b.life / b.maxLife) * 0.95;
+    }
     if (b.life <= 0) { scene.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.material.dispose(); beams = beams.filter(x => x !== b); }
   }
   for (const b of [...bursts]) {
