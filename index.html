@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>RM 雷射戰場</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --accent:#22d3ee; --lime:#a3e635; --danger:#f87171; --amber:#fbbf24;
+    --panel:rgba(13,18,24,.88); --line:rgba(255,255,255,.14); --text:#f3f6f8; --muted:#9fb0bc;
+    --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+    --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b0f14;color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;
+    touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+  #app{position:fixed;inset:0}
+  #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+  #fallbackBg{position:absolute;inset:0;display:block;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% 108%,rgba(34,211,238,.28),transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% -5%,rgba(163,230,53,.14),transparent 60%),
+      linear-gradient(180deg,#0a1220 0%,#0d1622 55%,#081018 100%)}
+  #gl{position:absolute;inset:0}
+  #gl canvas{display:block}
+  .hidden{display:none!important}
+
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;inset:0;pointer-events:none;z-index:5}
+  #topBar{position:absolute;top:calc(var(--sat) + 10px);left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);
+    display:flex;align-items:flex-start;gap:8px}
+  .chip{background:rgba(10,15,20,.62);border:1px solid var(--line);border-radius:12px;
+    padding:6px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);line-height:1.15}
+  .chip .label{font-size:10px;color:var(--muted);letter-spacing:.12em}
+  .chip .value{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+  #hpChip{min-width:118px}
+  #hpBarWrap{height:7px;border-radius:4px;background:rgba(255,255,255,.16);margin-top:4px;overflow:hidden}
+  #hpBar{height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,var(--lime),#4ade80);transition:width .18s}
+  #hpBar.low{background:linear-gradient(90deg,#ef4444,var(--amber))}
+  #scoreChip .value{color:var(--accent)}
+  #comboChip .value{color:var(--lime)}
+  #topRight{margin-left:auto;display:flex;gap:8px;pointer-events:auto}
+  .iconBtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(10,15,20,.62);color:var(--text);font-size:18px;cursor:pointer;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .iconBtn:active{background:rgba(34,211,238,.35)}
+  #modeBadge{position:absolute;top:calc(var(--sat) + 62px);left:calc(var(--sal) + 10px);
+    font-size:11px;color:#cfe9f2;background:rgba(10,15,20,.55);border:1px solid var(--line);
+    border-radius:999px;padding:4px 10px}
+  #powerChips{position:absolute;top:calc(var(--sat) + 62px);left:50%;transform:translateX(-50%);
+    display:flex;gap:6px}
+  .powerChip{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;
+    background:rgba(10,15,20,.65);border:1px solid var(--line)}
+  #crosshair{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%)}
+  #crosshair::before,#crosshair::after{content:"";position:absolute;background:var(--accent);
+    box-shadow:0 0 6px rgba(34,211,238,.9)}
+  #crosshair::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%);
+    clip-path:polygon(0 0,100% 0,100% 32%,0 32%,0 68%,100% 68%,100% 100%,0 100%)}
+  #crosshair::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%);
+    clip-path:polygon(0 0,32% 0,32% 100%,0 100%,68% 0,100% 0,100% 100%,68% 100%)}
+  #crosshair .ring{position:absolute;inset:9px;border:2px solid rgba(34,211,238,.75);border-radius:50%;
+    box-shadow:0 0 8px rgba(34,211,238,.5) inset}
+  #crosshair.shielded .ring{border-color:var(--lime);box-shadow:0 0 14px rgba(163,230,53,.8)}
+  #hitmarker{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);
+    opacity:0;pointer-events:none}
+  #hitmarker::before,#hitmarker::after{content:"";position:absolute;background:#fff;box-shadow:0 0 8px #fff}
+  #hitmarker::before{left:50%;top:0;width:3px;height:100%;transform:translateX(-50%)}
+  #hitmarker::after{top:50%;left:0;height:3px;width:100%;transform:translateY(-50%)}
+  #hitmarker.show{animation:hitPop .22s ease-out}
+  @keyframes hitPop{0%{opacity:1;scale:1.35}100%{opacity:0;scale:.85}}
+  #hitDir{position:absolute;left:50%;top:50%;width:150px;height:150px;transform:translate(-50%,-50%);opacity:0}
+  #hitDir .arrow{position:absolute;left:50%;top:-6px;transform:translateX(-50%);
+    width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;
+    border-bottom:18px solid var(--danger);filter:drop-shadow(0 0 6px rgba(248,113,113,.9))}
+  #radarWrap{position:absolute;left:calc(var(--sal) + 12px);bottom:calc(var(--sab) + 14px);
+    width:104px;height:104px;border-radius:50%;border:1px solid rgba(34,211,238,.45);
+    background:rgba(8,14,18,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  #radar{width:100%;height:100%}
+  #heatWrap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 20px);
+    width:min(240px,42vw);text-align:center}
+  #heatLabel{font-size:10px;letter-spacing:.2em;color:var(--muted);margin-bottom:4px;text-shadow:0 1px 4px #000}
+  #heatBarWrap{height:9px;border-radius:5px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid var(--line)}
+  #heatBar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--amber),#ef4444)}
+  #heatWrap.overheated #heatLabel{color:var(--danger);font-weight:700}
+  #fireBtn{position:absolute;right:calc(var(--sar) + 18px);bottom:calc(var(--sab) + 22px);
+    width:104px;height:104px;border-radius:50%;pointer-events:auto;cursor:pointer;
+    border:2px solid rgba(163,230,53,.8);color:#0c1405;font-size:19px;font-weight:800;letter-spacing:.1em;
+    background:radial-gradient(circle at 35% 30%,#d9f99d,var(--lime) 55%,#65a30d);
+    box-shadow:0 0 24px rgba(163,230,53,.45),0 6px 18px rgba(0,0,0,.5)}
+  #fireBtn:active{transform:scale(.94)}
+  #fireBtn.overheated{filter:grayscale(.8) brightness(.6)}
+  #waveBanner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;
+    font-size:42px;font-weight:900;letter-spacing:.14em;color:#fff;opacity:0;pointer-events:none;
+    text-shadow:0 0 22px rgba(34,211,238,.95),0 2px 8px rgba(0,0,0,.7)}
+  #waveBanner small{display:block;font-size:15px;font-weight:600;letter-spacing:.3em;color:var(--accent);margin-top:6px}
+  #waveBanner.show{animation:bannerIn 1.8s ease-out forwards}
+  @keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+    18%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0}}
+  #toast{position:absolute;left:50%;top:calc(var(--sat) + 104px);transform:translateX(-50%);
+    background:rgba(10,15,20,.78);border:1px solid var(--line);border-radius:999px;
+    padding:7px 16px;font-size:13px;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:92vw}
+  #toast.show{opacity:1}
+  #damageVignette{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4;
+    background:radial-gradient(ellipse at center,transparent 42%,rgba(239,68,68,.55) 100%)}
+  #lowHpVignette{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4;
+    background:radial-gradient(ellipse at center,transparent 50%,rgba(239,68,68,.5) 100%)}
+  #lowHpVignette.on{animation:lowPulse 1.1s ease-in-out infinite}
+  @keyframes lowPulse{0%,100%{opacity:.25}50%{opacity:.85}}
+  #muzzle{position:absolute;left:50%;bottom:calc(var(--sab) + 90px);width:90px;height:90px;
+    transform:translateX(-50%);border-radius:50%;pointer-events:none;opacity:0;z-index:4;
+    background:radial-gradient(circle,rgba(255,255,255,.95),rgba(34,211,238,.55) 40%,transparent 70%)}
+
+  /* ---------- Screens ---------- */
+  .screen{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+    padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px);
+    background:linear-gradient(180deg,rgba(6,10,15,.55),rgba(6,10,15,.82));
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow-y:auto}
+  .card{width:min(430px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;
+    padding:26px 22px;box-shadow:0 18px 50px rgba(0,0,0,.55);text-align:center;margin:auto}
+  .logoMark{width:74px;height:74px;margin:0 auto 10px}
+  h1{margin:0;font-size:34px;font-weight:900;letter-spacing:.08em}
+  h1 .rm{color:var(--accent)}
+  .subtitle{color:var(--muted);font-size:14px;margin:8px 0 4px;line-height:1.55}
+  .bestLine{font-size:14px;color:var(--amber);font-weight:700;margin:10px 0 2px;min-height:20px}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font-size:17px;font-weight:800;
+    cursor:pointer;margin-top:12px;letter-spacing:.06em}
+  .btn:active{transform:scale(.98)}
+  .btnPrimary{background:linear-gradient(135deg,#22d3ee,#0891b2);color:#04222b;
+    box-shadow:0 0 22px rgba(34,211,238,.4)}
+  .btnGhost{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line)}
+  .btnRow{display:flex;gap:10px}
+  .btnRow .btn{flex:1}
+  .safety{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+  .version{font-size:11px;color:#5f7280;margin-top:10px}
+  h2{margin:0 0 14px;font-size:22px;letter-spacing:.06em}
+  .settingRow{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;font-size:15px}
+  .settingRow:last-of-type{border-bottom:none}
+  .settingRow select{background:#16202a;color:var(--text);border:1px solid var(--line);
+    border-radius:9px;padding:7px 9px;font-size:15px}
+  .settingRow input[type=range]{width:140px;accent-color:var(--accent)}
+  .switch{position:relative;width:50px;height:29px;flex:none}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+  .switch .track{position:absolute;inset:0;border-radius:999px;background:#2a3742;transition:.2s}
+  .switch .track::after{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;
+    border-radius:50%;background:#fff;transition:.2s}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{transform:translateX(21px)}
+  .howList{text-align:left;font-size:14.5px;line-height:1.75;color:#d7e2e9;padding-left:20px;margin:0}
+  .howList b{color:var(--accent)}
+  .statsGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
+  .statBox{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:12px 6px}
+  .statBox .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .statBox .k{font-size:11px;color:var(--muted);letter-spacing:.14em;margin-top:2px}
+  #newBest{color:var(--amber);font-weight:800;font-size:15px;margin-top:8px;min-height:20px}
+  #loadingMsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;
+    color:var(--muted);font-size:15px;text-align:center;line-height:1.7;padding:0 24px}
+  @media (max-height:560px){ .card{padding:18px} h1{font-size:27px} .logoMark{width:52px;height:52px} }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="fallbackBg"></div>
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="gl"></div>
+  <div id="damageVignette"></div>
+  <div id="lowHpVignette"></div>
+  <div id="muzzle"></div>
+
+  <div id="hud" class="hidden">
+    <div id="topBar">
+      <div class="chip" id="hpChip">
+        <div class="label">生命 HP</div>
+        <div class="value" id="hpValue">100</div>
+        <div id="hpBarWrap"><div id="hpBar"></div></div>
+      </div>
+      <div class="chip" id="scoreChip"><div class="label">分數</div><div class="value" id="scoreValue">0</div></div>
+      <div class="chip" id="comboChip"><div class="label">連擊</div><div class="value" id="comboValue">×1.0</div></div>
+      <div class="chip"><div class="label">時間</div><div class="value" id="timeValue">90</div></div>
+      <div class="chip"><div class="label">波次</div><div class="value" id="waveValue">1</div></div>
+      <div id="topRight">
+        <button class="iconBtn" id="calibrateBtn" title="校正方向" aria-label="校正方向">◎</button>
+        <button class="iconBtn" id="pauseBtn" title="暫停" aria-label="暫停">❚❚</button>
+      </div>
+    </div>
+    <div id="modeBadge">模式：準備中</div>
+    <div id="powerChips"></div>
+    <div id="toast"></div>
+    <div id="hitDir"><div class="arrow"></div></div>
+    <div id="crosshair"><div class="ring"></div></div>
+    <div id="hitmarker"></div>
+    <div id="waveBanner">WAVE 1<small>無人機接近中</small></div>
+    <div id="radarWrap"><canvas id="radar" width="208" height="208"></canvas></div>
+    <div id="heatWrap">
+      <div id="heatLabel">雷射熱量</div>
+      <div id="heatBarWrap"><div id="heatBar"></div></div>
+    </div>
+    <button id="fireBtn">射擊</button>
+  </div>
+
+  <div id="loadingMsg">載入中…<br>若長時間沒反應，請檢查網路後重新整理</div>
+
+  <!-- Home -->
+  <div class="screen hidden" id="homeScreen">
+    <div class="card">
+      <svg class="logoMark" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="30" stroke="#22d3ee" stroke-width="4"/>
+        <circle cx="50" cy="50" r="9" fill="#a3e635"/>
+        <path d="M50 2v22M50 76v22M2 50h22M76 50h22" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <h1><span class="rm">RM</span> 雷射戰場</h1>
+      <p class="subtitle">手機就是雷射槍！轉身瞄準四面八方飛來的無人機，<br>別讓它們把你打爆。</p>
+      <div class="bestLine" id="bestLine"></div>
+      <button class="btn btnPrimary" id="startBtn">▶ 開始戰鬥</button>
+      <div class="btnRow">
+        <button class="btn btnGhost" id="howBtn">玩法說明</button>
+        <button class="btn btnGhost" id="settingsBtn">設定</button>
+      </div>
+      <p class="safety">⚠ 遊玩時請注意周圍環境，不要邊走邊玩、不要倒退走。<br>
+      開始時會請求相機與動作感應權限；不允許也能用拖曳模式玩。</p>
+      <div class="version">RM 雷射戰場 網頁試玩版 v2026.12.20-1</div>
+    </div>
+  </div>
+
+  <!-- How to -->
+  <div class="screen hidden" id="howScreen">
+    <div class="card">
+      <h2>玩法說明</h2>
+      <ul class="howList">
+        <li><b>瞄準</b>：轉動手機（或拖曳畫面），讓中央準星對準無人機。</li>
+        <li><b>射擊</b>：按住右下「射擊」鈕或點按畫面連發。</li>
+        <li><b>熱量</b>：連發會過熱，過熱時要等冷卻才能再射。</li>
+        <li><b>雷達</b>：左下圓盤顯示無人機方向，紅點在上方＝在你正前方。</li>
+        <li><b>敵人</b>：一般機 2 發、小型快速機 1 發、大型坦克機很多發。眼睛亮紅光＝要射你了！</li>
+        <li><b>道具</b>：射擊漂浮方塊可獲得回復、護盾或快速射擊。</li>
+        <li><b>校正</b>：方向跑掉時，面向前方按右上 ◎ 校正。</li>
+      </ul>
+      <button class="btn btnPrimary" id="howBackBtn">知道了</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="screen hidden" id="settingsScreen">
+    <div class="card">
+      <h2>設定</h2>
+      <div class="settingRow"><span>遊戲時間</span>
+        <select id="setDuration"><option value="60">60 秒</option><option value="90">90 秒</option><option value="120">120 秒</option></select></div>
+      <div class="settingRow"><span>難度</span>
+        <select id="setDifficulty"><option value="easy">簡單</option><option value="normal">普通</option><option value="hard">困難</option></select></div>
+      <div class="settingRow"><span>拖曳靈敏度</span>
+        <input type="range" id="setSensitivity" min="0.6" max="1.8" step="0.1"></div>
+      <div class="settingRow"><span>音效</span>
+        <label class="switch"><input type="checkbox" id="setSound"><span class="track"></span></label></div>
+      <div class="settingRow"><span>震動</span>
+        <label class="switch"><input type="checkbox" id="setVibration"><span class="track"></span></label></div>
+      <button class="btn btnPrimary" id="settingsBackBtn">完成</button>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div class="screen hidden" id="pauseScreen">
+    <div class="card">
+      <h2>暫停中</h2>
+      <button class="btn btnPrimary" id="resumeBtn">▶ 繼續戰鬥</button>
+      <button class="btn btnGhost" id="restartBtn">重新開始</button>
+      <button class="btn btnGhost" id="quitBtn">回主畫面</button>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div class="screen hidden" id="overScreen">
+    <div class="card">
+      <h2 id="overTitle">戰鬥結束</h2>
+      <div id="newBest"></div>
+      <div class="statsGrid">
+        <div class="statBox"><div class="v" id="statScore">0</div><div class="k">分數</div></div>
+        <div class="statBox"><div class="v" id="statKills">0</div><div class="k">擊毀無人機</div></div>
+        <div class="statBox"><div class="v" id="statAccuracy">0%</div><div class="k">命中率</div></div>
+        <div class="statBox"><div class="v" id="statWave">1</div><div class="k">到達波次</div></div>
+      </div>
+      <button class="btn btnPrimary" id="againBtn">↻ 再來一場</button>
+      <button class="btn btnGhost" id="overHomeBtn">回主畫面</button>
+    </div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const wrap180 = d => ((d + 540) % 360) - 180;
+const angleDiff = (a, b) => wrap180(a - b);
+function lerpAngle(a, b, t) { return a + angleDiff(b, a) * t; }
+// angular separation (deg) between aim (heading,pitch) and target (az,el)
+function angularSep(heading, pitch, az, el) {
+  const dAz = angleDiff(az, heading) * Math.cos(el * D2R);
+  const dEl = el - pitch;
+  return Math.hypot(dAz, dEl);
+}
+
+/* ================= settings / best ================= */
+const settings = Object.assign(
+  { duration: 90, difficulty: 'normal', sensitivity: 1.0, sound: true, vibration: true },
+  JSON.parse(localStorage.getItem('rmLaserSettings') || '{}'));
+let bestScore = parseInt(localStorage.getItem('rmLaserBest') || '0', 10) || 0;
+function saveSettings() { localStorage.setItem('rmLaserSettings', JSON.stringify(settings)); }
+const DIFF = {
+  easy:   { dmg: 6,  fireInterval: [3.2, 5.5], speed: 0.55, maxConcurrent: 3, label: '簡單' },
+  normal: { dmg: 9,  fireInterval: [2.6, 4.6], speed: 0.8,  maxConcurrent: 4, label: '普通' },
+  hard:   { dmg: 13, fireInterval: [2.0, 3.6], speed: 1.1,  maxConcurrent: 5, label: '困難' }
+};
+
+/* ================= audio / haptics ================= */
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function tone(f1, f2, dur, type, vol) {
+  if (!settings.sound || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || 'square';
+  o.frequency.setValueAtTime(f1, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
+  g.gain.setValueAtTime(vol || 0.08, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+const sfx = {
+  shoot:   () => tone(1400, 300, 0.12, 'sawtooth', 0.05),
+  hit:     () => tone(900, 900, 0.06, 'square', 0.07),
+  explode: () => { tone(300, 40, 0.4, 'sawtooth', 0.14); tone(120, 30, 0.5, 'triangle', 0.16); },
+  hurt:    () => tone(220, 90, 0.25, 'square', 0.12),
+  power:   () => { tone(660, 660, 0.09, 'sine', 0.1); setTimeout(() => tone(990, 990, 0.14, 'sine', 0.1), 90); },
+  overheat:() => tone(500, 200, 0.3, 'square', 0.08),
+  wave:    () => { tone(523, 523, 0.12, 'triangle', 0.1); setTimeout(() => tone(784, 784, 0.18, 'triangle', 0.1), 120); }
+};
+function vibrate(p) { if (settings.vibration && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+/* ================= three.js scene ================= */
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0x000000, 0);
+$('gl').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, 120);
+camera.position.set(0, 1.5, 0);
+camera.rotation.order = 'YXZ';
+scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(5, 10, 4); scene.add(sun);
+
+// fallback arena (hidden when camera is on)
+const arena = new THREE.Group();
+const grid = new THREE.GridHelper(80, 40, 0x22d3ee, 0x164e63);
+grid.material.transparent = true; grid.material.opacity = 0.35;
+arena.add(grid);
+for (let i = 0; i < 12; i++) {
+  const a = i / 12 * Math.PI * 2;
+  const pillar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 0.35, 9, 8),
+    new THREE.MeshStandardMaterial({ color: 0x12303e, emissive: 0x0e7490, emissiveIntensity: 0.7 }));
+  pillar.position.set(Math.sin(a) * 26, 4.5, -Math.cos(a) * 26);
+  arena.add(pillar);
+}
+scene.add(arena);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ================= game state ================= */
+const G = {
+  playing: false, paused: false,
+  hp: 100, score: 0, kills: 0, shots: 0, hits: 0,
+  combo: 0, comboTimer: 0, wave: 1, toSpawn: 0, spawnTimer: 0, waveBreak: 0,
+  timeLeft: 90, heat: 0, overheated: false, fireCooldown: 0, firingHeld: false,
+  shieldUntil: 0, rapidUntil: 0, powerTimer: 14, elapsed: 0
+};
+let drones = [], powerups = [], beams = [], bursts = [];
+const aim = { heading: 0, pitch: 0, targetHeading: 0, targetPitch: 0 };
+let cameraOn = false, orientationOn = false, camStream = null;
+let rawCompass = null, rawPitch = 0, calibHeading = null, calibPitch = 0;
+
+function posFromAzElDist(az, el, dist) {
+  const a = az * D2R, e = el * D2R;
+  return new THREE.Vector3(
+    Math.sin(a) * Math.cos(e) * dist,
+    1.5 + Math.sin(e) * dist,
+    -Math.cos(a) * Math.cos(e) * dist);
+}
+
+/* ================= drones ================= */
+const DRONE_TYPES = {
+  normal: { hp: 2, radius: 0.72, score: 100, color: 0xf87171, emissive: 0x991b1b, speedMul: 1 },
+  fast:   { hp: 1, radius: 0.5,  score: 150, color: 0xfbbf24, emissive: 0x92400e, speedMul: 1.9 },
+  tank:   { hp: 7, radius: 1.25, score: 300, color: 0xc084fc, emissive: 0x6b21a8, speedMul: 0.55 }
+};
+function makeDroneMesh(type) {
+  const t = DRONE_TYPES[type];
+  const grp = new THREE.Group();
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(t.radius, 24, 18),
+    new THREE.MeshStandardMaterial({ color: 0x1f2937, emissive: t.emissive, emissiveIntensity: 0.55, roughness: 0.35, metalness: 0.6 }));
+  grp.add(core);
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(t.radius * 1.45, t.radius * 0.13, 10, 36),
+    new THREE.MeshStandardMaterial({ color: t.color, emissive: t.color, emissiveIntensity: 0.85, roughness: 0.3 }));
+  grp.add(ring);
+  const eye = new THREE.Mesh(
+    new THREE.SphereGeometry(t.radius * 0.34, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  eye.position.z = t.radius * 0.82;
+  grp.add(eye);
+  for (let i = 0; i < 3; i++) {
+    const fin = new THREE.Mesh(
+      new THREE.BoxGeometry(t.radius * 0.16, t.radius * 0.85, t.radius * 0.5),
+      new THREE.MeshStandardMaterial({ color: 0x374151, emissive: t.emissive, emissiveIntensity: 0.35 }));
+    const a = i / 3 * Math.PI * 2;
+    fin.position.set(Math.cos(a) * t.radius * 1.05, Math.sin(a) * t.radius * 1.05, -t.radius * 0.3);
+    fin.rotation.z = a + Math.PI / 2;
+    grp.add(fin);
+  }
+  grp.userData = { core, ring, eye };
+  return grp;
+}
+function spawnDrone() {
+  const roll = Math.random();
+  let type = 'normal';
+  if (G.wave >= 2 && roll < 0.28) type = 'fast';
+  else if (G.wave >= 3 && roll > 0.86) type = 'tank';
+  const t = DRONE_TYPES[type];
+  const mesh = makeDroneMesh(type);
+  const d = {
+    type, mesh, hp: t.hp, maxHp: t.hp, radius: t.radius,
+    az: wrap180(aim.heading + rand(-150, 150)),
+    el: rand(-2, 32), dist: rand(13, 19),
+    baseAz: 0, phase: rand(0, Math.PI * 2),
+    driftSpeed: rand(2.5, 6) * (Math.random() < 0.5 ? -1 : 1) * t.speedMul,
+    fireTimer: rand(2.2, 4.5), telegraph: 0, flash: 0
+  };
+  d.baseAz = d.az;
+  mesh.position.copy(posFromAzElDist(d.az, d.el, d.dist));
+  scene.add(mesh);
+  drones.push(d);
+}
+function removeDrone(d) {
+  scene.remove(d.mesh);
+  d.mesh.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  drones = drones.filter(x => x !== d);
+}
+
+/* ================= power-ups ================= */
+const POWER_TYPES = {
+  heal:   { color: 0x4ade80, label: '回復 +30' },
+  shield: { color: 0x22d3ee, label: '護盾 8 秒' },
+  rapid:  { color: 0xa3e635, label: '快速射擊 8 秒' }
+};
+let powerCycle = ['heal', 'shield', 'rapid'];
+function spawnPowerup() {
+  const type = powerCycle.shift(); powerCycle.push(type);
+  const p = POWER_TYPES[type];
+  const mesh = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.55),
+    new THREE.MeshStandardMaterial({ color: 0x111827, emissive: p.color, emissiveIntensity: 1.1, roughness: 0.25 }));
+  const pu = { type, mesh, az: wrap180(aim.heading + rand(-70, 70)), el: rand(4, 26), dist: 12, life: 14, phase: rand(0, 6) };
+  mesh.position.copy(posFromAzElDist(pu.az, pu.el, pu.dist));
+  scene.add(mesh);
+  powerups.push(pu);
+  toast('道具出現：射擊發光方塊取得「' + p.label + '」');
+}
+function applyPowerup(type) {
+  if (type === 'heal') G.hp = clamp(G.hp + 30, 0, 100);
+  if (type === 'shield') G.shieldUntil = G.elapsed + 8;
+  if (type === 'rapid') G.rapidUntil = G.elapsed + 8;
+  toast(POWER_TYPES[type].label + '！');
+  sfx.power(); vibrate(60);
+}
+
+/* ================= effects ================= */
+function spawnBeam(from, to, color, life) {
+  const dir = new THREE.Vector3().subVectors(to, from);
+  const len = dir.length();
+  const geo = new THREE.CylinderGeometry(0.035, 0.035, len, 6, 1, true);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.copy(from).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  scene.add(mesh);
+  beams.push({ mesh, life: life || 0.09, maxLife: life || 0.09 });
+}
+function spawnBurst(pos, color) {
+  const N = 42;
+  const positions = new Float32Array(N * 3);
+  const velocities = [];
+  for (let i = 0; i < N; i++) {
+    positions[i * 3] = pos.x; positions[i * 3 + 1] = pos.y; positions[i * 3 + 2] = pos.z;
+    const v = new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().multiplyScalar(rand(2, 6));
+    velocities.push(v);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({ color, size: 0.16, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false });
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+  bursts.push({ points, velocities, life: 0.55, maxLife: 0.55 });
+}
+function flashEl(el, peak) {
+  el.style.transition = 'none'; el.style.opacity = peak;
+  requestAnimationFrame(() => { el.style.transition = 'opacity .45s'; el.style.opacity = 0; });
+}
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+function showBanner(main, sub) {
+  const b = $('waveBanner');
+  b.innerHTML = main + '<small>' + sub + '</small>';
+  b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+}
+
+/* ================= shooting ================= */
+function shoot() {
+  if (!G.playing || G.paused) return;
+  const rapid = G.elapsed < G.rapidUntil;
+  if (G.fireCooldown > 0) return;
+  if (G.overheated) { sfx.overheat(); return; }
+  G.fireCooldown = rapid ? 0.085 : 0.15;
+  G.shots++;
+  G.heat = clamp(G.heat + (rapid ? 4.5 : 9), 0, 100);
+  if (G.heat >= 100) { G.overheated = true; toast('雷射過熱！等冷卻'); sfx.overheat(); vibrate([40, 40, 40]); }
+  sfx.shoot(); vibrate(12);
+  flashEl($('muzzle'), 0.85);
+
+  // find best target by angular separation vs its angular size
+  let best = null, bestRatio = 1, bestKind = null;
+  for (const d of drones) {
+    const sep = angularSep(aim.heading, aim.pitch, d.az, d.el);
+    const thresh = Math.atan(d.radius / d.dist) * R2D + 2.4;
+    const ratio = sep / thresh;
+    if (ratio < bestRatio) { bestRatio = ratio; best = d; bestKind = 'drone'; }
+  }
+  for (const pu of powerups) {
+    const sep = angularSep(aim.heading, aim.pitch, pu.az, pu.el);
+    const thresh = Math.atan(0.55 / pu.dist) * R2D + 2.4;
+    const ratio = sep / thresh;
+    if (ratio < bestRatio) { bestRatio = ratio; best = pu; bestKind = 'power'; }
+  }
+
+  const from = camera.localToWorld(new THREE.Vector3(0.28, -0.34, -0.7));
+  let to;
+  if (best) {
+    to = best.mesh.position.clone();
+    G.hits++;
+    const hm = $('hitmarker'); hm.classList.remove('show'); void hm.offsetWidth; hm.classList.add('show');
+    if (bestKind === 'drone') hitDrone(best); else hitPowerup(best);
+  } else {
+    to = posFromAzElDist(aim.heading, aim.pitch, 34);
+  }
+  spawnBeam(from, to, rapid ? 0xa3e635 : 0x22d3ee);
+}
+function hitDrone(d) {
+  d.hp--; d.flash = 0.12;
+  sfx.hit();
+  spawnBurst(d.mesh.position, DRONE_TYPES[d.type].color);
+  if (d.hp <= 0) {
+    G.kills++;
+    G.combo++; G.comboTimer = 4;
+    const mult = 1 + Math.min(G.combo, 20) * 0.1;
+    G.score += Math.round(DRONE_TYPES[d.type].score * mult);
+    sfx.explode(); vibrate(45);
+    spawnBurst(d.mesh.position, 0xffffff);
+    removeDrone(d);
+  }
+}
+function hitPowerup(pu) {
+  spawnBurst(pu.mesh.position, POWER_TYPES[pu.type].color);
+  applyPowerup(pu.type);
+  scene.remove(pu.mesh); pu.mesh.geometry.dispose(); pu.mesh.material.dispose();
+  powerups = powerups.filter(x => x !== pu);
+}
+function damagePlayer(amount, fromAz) {
+  if (G.elapsed < G.shieldUntil) { toast('護盾擋下了攻擊'); return; }
+  G.hp = clamp(G.hp - amount, 0, 100);
+  G.combo = 0;
+  flashEl($('damageVignette'), 1);
+  sfx.hurt(); vibrate([70, 40, 70]);
+  const hd = $('hitDir');
+  hd.style.transform = 'translate(-50%,-50%) rotate(' + angleDiff(fromAz, aim.heading) + 'deg)';
+  flashEl(hd, 1);
+  if (G.hp <= 0) gameOver('你被無人機打爆了');
+}
+
+/* ================= input: orientation + drag ================= */
+addEventListener('deviceorientation', e => {
+  let compass = null;
+  if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) compass = e.webkitCompassHeading;
+  else if (typeof e.alpha === 'number' && e.alpha !== null) compass = (360 - e.alpha) % 360;
+  if (compass === null) return;
+  rawCompass = compass;
+  const angle = (screen.orientation && typeof screen.orientation.angle === 'number')
+    ? screen.orientation.angle : (window.orientation || 0);
+  if (angle === 90) rawPitch = -(e.gamma || 0);
+  else if (angle === -90 || angle === 270) rawPitch = (e.gamma || 0);
+  else rawPitch = 90 - (e.beta || 90);
+  if (!orientationOn) {
+    orientationOn = true;
+    calibHeading = rawCompass; calibPitch = rawPitch;
+    updateModeBadge();
+  }
+  if (G.playing && !G.paused) {
+    aim.targetHeading = wrap180(rawCompass - calibHeading);
+    aim.targetPitch = clamp(rawPitch - calibPitch, -55, 65);
+  }
+});
+function calibrate() {
+  if (rawCompass !== null) {
+    calibHeading = rawCompass; calibPitch = rawPitch;
+    aim.targetHeading = 0; aim.targetPitch = 0;
+    toast('方向已校正');
+  } else {
+    aim.targetHeading = 0; aim.targetPitch = 0;
+    toast('瞄準已回正（拖曳模式）');
+  }
+  vibrate(30);
+}
+
+let dragging = false, lastX = 0, lastY = 0, dragMoved = 0;
+const appEl = $('app');
+appEl.addEventListener('pointerdown', e => {
+  if (!G.playing || G.paused) return;
+  if (e.target.closest('button') || e.target.closest('.screen')) return;
+  dragging = true; dragMoved = 0; lastX = e.clientX; lastY = e.clientY;
+  G.firingHeld = true; shoot();
+});
+addEventListener('pointermove', e => {
+  if (!dragging || !G.playing || G.paused) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  dragMoved += Math.abs(dx) + Math.abs(dy);
+  if (!orientationOn) {
+    aim.targetHeading = wrap180(aim.targetHeading + dx * 0.22 * settings.sensitivity);
+    aim.targetPitch = clamp(aim.targetPitch - dy * 0.22 * settings.sensitivity, -55, 65);
+  }
+});
+function endPointer() { dragging = false; G.firingHeld = false; }
+addEventListener('pointerup', endPointer);
+addEventListener('pointercancel', endPointer);
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+const fireBtn = $('fireBtn');
+fireBtn.addEventListener('pointerdown', e => { e.preventDefault(); G.firingHeld = true; shoot(); });
+fireBtn.addEventListener('pointerup', () => { G.firingHeld = false; });
+fireBtn.addEventListener('pointerleave', () => { G.firingHeld = false; });
+fireBtn.addEventListener('pointercancel', () => { G.firingHeld = false; });
+
+/* ================= camera ================= */
+async function startCamera() {
+  if (cameraOn) return true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    const v = $('cam');
+    v.srcObject = camStream;
+    await v.play();
+    v.style.display = 'block';
+    $('fallbackBg').style.display = 'none';
+    arena.visible = false;
+    cameraOn = true;
+    return true;
+  } catch (err) {
+    cameraOn = false;
+    return false;
+  }
+}
+function stopCamera() {
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  const v = $('cam'); v.srcObject = null; v.style.display = 'none';
+  $('fallbackBg').style.display = 'block';
+  arena.visible = true;
+  cameraOn = false;
+}
+function updateModeBadge() {
+  const cam = cameraOn ? '相機 AR' : '虛擬場景';
+  const aimMode = orientationOn ? '陀螺儀瞄準' : '拖曳瞄準';
+  $('modeBadge').textContent = '模式：' + cam + '＋' + aimMode;
+}
+
+/* ================= screens / flow ================= */
+const screens = ['homeScreen', 'howScreen', 'settingsScreen', 'pauseScreen', 'overScreen'];
+function showScreen(id) {
+  screens.forEach(s => $(s).classList.toggle('hidden', s !== id));
+  if (!id) screens.forEach(s => $(s).classList.add('hidden'));
+}
+function refreshBestLine() {
+  $('bestLine').textContent = bestScore > 0 ? '🏆 最高分 ' + bestScore.toLocaleString() : '';
+}
+function clearEntities() {
+  [...drones].forEach(removeDrone);
+  powerups.forEach(pu => { scene.remove(pu.mesh); pu.mesh.geometry.dispose(); pu.mesh.material.dispose(); });
+  powerups = [];
+  beams.forEach(b => { scene.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.material.dispose(); });
+  beams = [];
+  bursts.forEach(b => { scene.remove(b.points); b.points.geometry.dispose(); b.points.material.dispose(); });
+  bursts = [];
+}
+function resetGame() {
+  clearEntities();
+  Object.assign(G, {
+    playing: true, paused: false, hp: 100, score: 0, kills: 0, shots: 0, hits: 0,
+    combo: 0, comboTimer: 0, wave: 1, toSpawn: 6, spawnTimer: 0.4, waveBreak: 0,
+    timeLeft: settings.duration, heat: 0, overheated: false, fireCooldown: 0,
+    firingHeld: false, shieldUntil: 0, rapidUntil: 0, powerTimer: 14, elapsed: 0
+  });
+  aim.heading = aim.targetHeading = orientationOn ? aim.targetHeading : 0;
+  aim.pitch = aim.targetPitch = orientationOn ? aim.targetPitch : 0;
+}
+async function startGame() {
+  initAudio();
+  // iOS motion permission must come from a user gesture
+  if (typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission === 'function') {
+    try { await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  }
+  const camOk = await startCamera();
+  resetGame();
+  showScreen(null);
+  $('hud').classList.remove('hidden');
+  updateModeBadge();
+  showBanner('WAVE 1', '無人機接近中');
+  sfx.wave();
+  if (!camOk) toast('未取得相機權限，已切換虛擬場景模式');
+  else if (!orientationOn) setTimeout(() => { if (!orientationOn && G.playing) toast('未偵測到陀螺儀，可拖曳畫面瞄準'); }, 1600);
+}
+function pauseGame() {
+  if (!G.playing || G.paused) return;
+  G.paused = true; G.firingHeld = false;
+  showScreen('pauseScreen');
+}
+function resumeGame() { G.paused = false; showScreen(null); }
+function goHome() {
+  G.playing = false; G.paused = false;
+  clearEntities(); stopCamera();
+  $('hud').classList.add('hidden');
+  refreshBestLine();
+  showScreen('homeScreen');
+}
+function gameOver(title) {
+  if (!G.playing) return;
+  G.playing = false; G.firingHeld = false;
+  const isBest = G.score > bestScore;
+  if (isBest) { bestScore = G.score; localStorage.setItem('rmLaserBest', String(bestScore)); }
+  $('overTitle').textContent = title || '戰鬥結束';
+  $('newBest').textContent = isBest && G.score > 0 ? '🎉 新紀錄！' : '';
+  $('statScore').textContent = G.score.toLocaleString();
+  $('statKills').textContent = G.kills;
+  $('statAccuracy').textContent = (G.shots ? Math.round(G.hits / G.shots * 100) : 0) + '%';
+  $('statWave').textContent = G.wave;
+  $('hud').classList.add('hidden');
+  showScreen('overScreen');
+  vibrate([120, 60, 120]);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && G.playing && !G.paused) pauseGame();
+});
+
+/* ================= HUD ================= */
+const radarCtx = $('radar').getContext('2d');
+function drawRadar() {
+  const c = radarCtx, S = 208, cx = S / 2, cy = S / 2, R = S / 2 - 8;
+  c.clearRect(0, 0, S, S);
+  c.strokeStyle = 'rgba(34,211,238,.35)'; c.lineWidth = 2;
+  [R, R * 0.62, R * 0.3].forEach(r => { c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke(); });
+  c.beginPath(); c.moveTo(cx - R, cy); c.lineTo(cx + R, cy);
+  c.moveTo(cx, cy - R); c.lineTo(cx, cy + R); c.stroke();
+  // player arrow
+  c.fillStyle = '#fff';
+  c.beginPath(); c.moveTo(cx, cy - 11); c.lineTo(cx - 7, cy + 8); c.lineTo(cx + 7, cy + 8);
+  c.closePath(); c.fill();
+  for (const d of drones) {
+    const rel = angleDiff(d.az, aim.heading) * D2R;
+    const rr = clamp(d.dist / 20, 0.12, 1) * R;
+    const x = cx + Math.sin(rel) * rr, y = cy - Math.cos(rel) * rr;
+    c.fillStyle = d.type === 'tank' ? '#c084fc' : (d.type === 'fast' ? '#fbbf24' : '#f87171');
+    c.beginPath(); c.arc(x, y, d.type === 'tank' ? 8 : 6, 0, Math.PI * 2); c.fill();
+  }
+  for (const pu of powerups) {
+    const rel = angleDiff(pu.az, aim.heading) * D2R;
+    const rr = clamp(pu.dist / 20, 0.12, 1) * R;
+    c.fillStyle = '#4ade80';
+    c.fillRect(cx + Math.sin(rel) * rr - 5, cy - Math.cos(rel) * rr - 5, 10, 10);
+  }
+}
+function updateHUD() {
+  $('hpValue').textContent = Math.ceil(G.hp);
+  const hpBar = $('hpBar');
+  hpBar.style.width = G.hp + '%';
+  hpBar.classList.toggle('low', G.hp <= 30);
+  $('lowHpVignette').classList.toggle('on', G.playing && G.hp <= 30 && G.hp > 0);
+  $('scoreValue').textContent = G.score.toLocaleString();
+  $('comboValue').textContent = '×' + (1 + Math.min(G.combo, 20) * 0.1).toFixed(1);
+  $('timeValue').textContent = Math.max(0, Math.ceil(G.timeLeft));
+  $('timeValue').style.color = G.timeLeft <= 10 ? '#f87171' : '';
+  $('waveValue').textContent = G.wave;
+  $('heatBar').style.width = G.heat + '%';
+  $('heatWrap').classList.toggle('overheated', G.overheated);
+  $('heatLabel').textContent = G.overheated ? '過熱！冷卻中…' : '雷射熱量';
+  fireBtn.classList.toggle('overheated', G.overheated);
+  $('crosshair').classList.toggle('shielded', G.elapsed < G.shieldUntil);
+  let chips = '';
+  if (G.elapsed < G.shieldUntil)
+    chips += '<span class="powerChip" style="color:#22d3ee">🛡 護盾 ' + Math.ceil(G.shieldUntil - G.elapsed) + 's</span>';
+  if (G.elapsed < G.rapidUntil)
+    chips += '<span class="powerChip" style="color:#a3e635">⚡ 快速 ' + Math.ceil(G.rapidUntil - G.elapsed) + 's</span>';
+  $('powerChips').innerHTML = chips;
+  drawRadar();
+}
+
+/* ================= main loop ================= */
+let lastT = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  let dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  // smooth aiming
+  const smooth = orientationOn ? 0.35 : 0.5;
+  aim.heading = lerpAngle(aim.heading, aim.targetHeading, smooth);
+  aim.pitch += (aim.targetPitch - aim.pitch) * smooth;
+  camera.rotation.y = -aim.heading * D2R;
+  camera.rotation.x = aim.pitch * D2R;
+
+  if (G.playing && !G.paused) {
+    G.elapsed += dt;
+    G.timeLeft -= dt;
+    if (G.timeLeft <= 0) { G.timeLeft = 0; updateHUD(); gameOver('時間到！'); }
+    const diff = DIFF[settings.difficulty];
+
+    // heat / cooldown / auto-fire
+    G.fireCooldown = Math.max(0, G.fireCooldown - dt);
+    G.heat = clamp(G.heat - (G.overheated ? 34 : 30) * dt, 0, 100);
+    if (G.overheated && G.heat < 30) { G.overheated = false; toast('雷射冷卻完成'); }
+    if (G.firingHeld) shoot();
+    if (G.comboTimer > 0) { G.comboTimer -= dt; if (G.comboTimer <= 0) G.combo = 0; }
+
+    // spawning / waves
+    if (G.waveBreak > 0) {
+      G.waveBreak -= dt;
+      if (G.waveBreak <= 0) {
+        G.wave++;
+        G.toSpawn = 5 + G.wave * 2;
+        G.hp = clamp(G.hp + 10, 0, 100);
+        showBanner('WAVE ' + G.wave, '無人機增援接近中');
+        sfx.wave();
+      }
+    } else {
+      G.spawnTimer -= dt;
+      if (G.toSpawn > 0 && drones.length < diff.maxConcurrent && G.spawnTimer <= 0) {
+        spawnDrone(); G.toSpawn--; G.spawnTimer = 1.1;
+      }
+      if (G.toSpawn === 0 && drones.length === 0 && G.playing) G.waveBreak = 1.6;
+    }
+
+    // power-ups
+    G.powerTimer -= dt;
+    if (G.powerTimer <= 0) { spawnPowerup(); G.powerTimer = rand(16, 24); }
+    for (const pu of [...powerups]) {
+      pu.life -= dt;
+      pu.mesh.rotation.y += dt * 2.2; pu.mesh.rotation.x += dt * 1.1;
+      pu.mesh.position.copy(posFromAzElDist(pu.az, pu.el + Math.sin(G.elapsed * 2 + pu.phase) * 1.6, pu.dist));
+      if (pu.life <= 0) { scene.remove(pu.mesh); powerups = powerups.filter(x => x !== pu); }
+    }
+
+    // drones
+    for (const d of drones) {
+      const t = DRONE_TYPES[d.type];
+      d.az = wrap180(d.baseAz + Math.sin(G.elapsed * 0.35 * t.speedMul + d.phase) * 14);
+      d.dist = Math.max(6.5, d.dist - diff.speed * t.speedMul * dt);
+      const elNow = d.el + Math.sin(G.elapsed * 1.7 + d.phase) * 2.2;
+      d.mesh.position.copy(posFromAzElDist(d.az, elNow, d.dist));
+      d.mesh.lookAt(camera.position);
+      d.mesh.userData.ring.rotation.z += dt * 2.4;
+      if (d.flash > 0) {
+        d.flash -= dt;
+        d.mesh.userData.core.material.emissiveIntensity = 2.2;
+      } else {
+        d.mesh.userData.core.material.emissiveIntensity = 0.55 + (1 - d.hp / d.maxHp) * 0.8;
+      }
+      // firing cycle with telegraph
+      d.fireTimer -= dt;
+      const eye = d.mesh.userData.eye;
+      if (d.fireTimer <= 0.45 && d.telegraph === 0) {
+        d.telegraph = 1;
+        eye.material.color.setHex(0xef4444);
+        eye.scale.setScalar(1.7);
+      }
+      if (d.fireTimer <= 0) {
+        d.telegraph = 0;
+        eye.material.color.setHex(0xffffff);
+        eye.scale.setScalar(1);
+        d.fireTimer = rand(diff.fireInterval[0], diff.fireInterval[1]) * clamp(d.dist / 14, 0.7, 1.3);
+        const from = d.mesh.position.clone();
+        const to = camera.localToWorld(new THREE.Vector3(rand(-0.2, 0.2), -0.25, -0.6));
+        spawnBeam(from, to, 0xef4444, 0.16);
+        damagePlayer(diff.dmg, d.az);
+        if (!G.playing) break;
+      }
+    }
+    updateHUD();
+  }
+
+  // effects always animate
+  for (const b of [...beams]) {
+    b.life -= dt;
+    b.mesh.material.opacity = Math.max(0, b.life / b.maxLife) * 0.95;
+    if (b.life <= 0) { scene.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.material.dispose(); beams = beams.filter(x => x !== b); }
+  }
+  for (const b of [...bursts]) {
+    b.life -= dt;
+    const pos = b.points.geometry.attributes.position;
+    for (let i = 0; i < b.velocities.length; i++) {
+      pos.array[i * 3] += b.velocities[i].x * dt;
+      pos.array[i * 3 + 1] += b.velocities[i].y * dt;
+      pos.array[i * 3 + 2] += b.velocities[i].z * dt;
+      b.velocities[i].y -= 3.5 * dt;
+    }
+    pos.needsUpdate = true;
+    b.points.material.opacity = Math.max(0, b.life / b.maxLife);
+    if (b.life <= 0) { scene.remove(b.points); b.points.geometry.dispose(); b.points.material.dispose(); bursts = bursts.filter(x => x !== b); }
+  }
+  arena.rotation.y += dt * 0.01;
+  renderer.render(scene, camera);
+}
+
+/* ================= wiring ================= */
+$('startBtn').addEventListener('click', startGame);
+$('againBtn').addEventListener('click', startGame);
+$('restartBtn').addEventListener('click', startGame);
+$('howBtn').addEventListener('click', () => showScreen('howScreen'));
+$('howBackBtn').addEventListener('click', () => showScreen('homeScreen'));
+$('settingsBtn').addEventListener('click', () => showScreen('settingsScreen'));
+$('settingsBackBtn').addEventListener('click', () => { saveSettings(); showScreen('homeScreen'); });
+$('pauseBtn').addEventListener('click', pauseGame);
+$('resumeBtn').addEventListener('click', resumeGame);
+$('quitBtn').addEventListener('click', goHome);
+$('overHomeBtn').addEventListener('click', goHome);
+$('calibrateBtn').addEventListener('click', calibrate);
+
+const setDuration = $('setDuration'), setDifficulty = $('setDifficulty'),
+      setSensitivity = $('setSensitivity'), setSound = $('setSound'), setVibration = $('setVibration');
+setDuration.value = String(settings.duration);
+setDifficulty.value = settings.difficulty;
+setSensitivity.value = settings.sensitivity;
+setSound.checked = settings.sound;
+setVibration.checked = settings.vibration;
+setDuration.addEventListener('change', () => { settings.duration = parseInt(setDuration.value, 10); saveSettings(); });
+setDifficulty.addEventListener('change', () => { settings.difficulty = setDifficulty.value; saveSettings(); });
+setSensitivity.addEventListener('input', () => { settings.sensitivity = parseFloat(setSensitivity.value); saveSettings(); });
+setSound.addEventListener('change', () => { settings.sound = setSound.checked; saveSettings(); initAudio(); sfx.power(); });
+setVibration.addEventListener('change', () => { settings.vibration = setVibration.checked; saveSettings(); vibrate(40); });
+
+refreshBestLine();
+$('loadingMsg').classList.add('hidden');
+showScreen('homeScreen');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
