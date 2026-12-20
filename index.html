@@ -116,6 +116,34 @@
     transform:translateX(-50%);border-radius:50%;pointer-events:none;opacity:0;z-index:4;
     background:radial-gradient(circle,rgba(255,255,255,.95),rgba(34,211,238,.55) 40%,transparent 70%)}
 
+
+  /* ---------- Weapon viewmodel + picker ---------- */
+  #gunView{position:absolute;right:calc(var(--sar) - 4vw);bottom:calc(var(--sab) - 14px);
+    width:min(76vw,540px);pointer-events:none;z-index:1;--recoil:8;--recoilRot:1.6deg;
+    transform:rotate(-13deg);transform-origin:86% 92%;
+    filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+  #gunView svg{display:block;width:100%;height:auto;overflow:visible}
+  #gunView .gunGroup{display:none}
+  #gunView .gunGroup.active{display:block}
+  #gunView.recoil{animation:gunRecoil .18s ease-out}
+  @keyframes gunRecoil{
+    0%{transform:rotate(-13deg) translate(0,0)}
+    30%{transform:rotate(calc(-13deg + var(--recoilRot))) translate(calc(var(--recoil)*1px),calc(var(--recoil)*.6px))}
+    100%{transform:rotate(-13deg) translate(0,0)}}
+  #gunFlash{opacity:0}
+  #weaponChip{pointer-events:auto;cursor:pointer;margin-bottom:6px;
+    background:rgba(10,15,20,.68);border:1px solid rgba(34,211,238,.55);color:var(--text);
+    border-radius:999px;padding:5px 14px;font-size:13px;font-weight:800;letter-spacing:.06em;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #weaponChip:active{background:rgba(34,211,238,.35)}
+  .weaponLabel{font-size:12px;color:var(--muted);letter-spacing:.22em;margin-top:14px}
+  .weaponRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+  .weaponBtn{padding:8px 13px;border-radius:999px;border:1px solid var(--line);cursor:pointer;
+    background:rgba(255,255,255,.06);color:var(--text);font-size:14px;font-weight:700}
+  .weaponBtn.selected{background:rgba(34,211,238,.22);border-color:var(--accent);color:#a5f3fc;
+    box-shadow:0 0 12px rgba(34,211,238,.35)}
+  .weaponStat{font-size:12.5px;color:var(--muted);margin-top:7px;min-height:17px}
+
   /* ---------- Screens ---------- */
   .screen{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
     padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px);
@@ -200,8 +228,121 @@
     <div id="crosshair"><div class="ring"></div></div>
     <div id="hitmarker"></div>
     <div id="waveBanner">WAVE 1<small>無人機接近中</small></div>
+    <div id="gunView" aria-hidden="true">
+      <svg viewBox="0 0 640 240">
+        <defs>
+          <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#55606e"/><stop offset=".45" stop-color="#232a33"/><stop offset="1" stop-color="#0d1117"/>
+          </linearGradient>
+          <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c2702e"/><stop offset=".5" stop-color="#96501d"/><stop offset="1" stop-color="#6b3410"/>
+          </linearGradient>
+          <linearGradient id="greenBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4d6b2f"/><stop offset="1" stop-color="#22350f"/>
+          </linearGradient>
+          <linearGradient id="laserBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b5d75"/><stop offset=".5" stop-color="#17394d"/><stop offset="1" stop-color="#0b1c2a"/>
+          </linearGradient>
+        </defs>
+
+        <!-- AK-47 -->
+        <g id="gun-ak" class="gunGroup">
+          <polygon points="468,84 632,68 632,152 522,134 476,118" fill="url(#wood)"/>
+          <rect x="326" y="78" width="156" height="44" rx="7" fill="url(#metal)"/>
+          <rect x="342" y="66" width="124" height="15" rx="6" fill="#161c24"/>
+          <rect x="26" y="88" width="214" height="9" fill="#1a2029"/>
+          <rect x="148" y="73" width="122" height="11" rx="5" fill="#232a33"/>
+          <path d="M202,82 L336,82 L336,124 L218,120 Q202,118 202,100 Z" fill="url(#wood)"/>
+          <rect x="16" y="83" width="20" height="18" rx="3" fill="#11161e"/>
+          <path d="M74,92 L74,50 M62,92 L66,58 M86,92 L82,58" stroke="#11161e" stroke-width="7" stroke-linecap="round"/>
+          <line x1="40" y1="106" x2="220" y2="106" stroke="#39424e" stroke-width="4"/>
+          <path d="M362,120 C356,162 372,198 404,222 L440,208 C421,177 415,147 418,120 Z" fill="#1c232e" stroke="#39424e" stroke-width="2"/>
+          <polygon points="452,120 486,120 477,172 448,163" fill="url(#wood)"/>
+          <path d="M420,124 Q438,142 452,126" fill="none" stroke="#11161e" stroke-width="5"/>
+          <circle cx="470" cy="96" r="5" fill="#0b0f14"/>
+        </g>
+
+        <!-- M4 -->
+        <g id="gun-m4" class="gunGroup">
+          <polygon points="502,80 628,76 628,130 548,124 512,110" fill="#141a21"/>
+          <rect x="466" y="86" width="48" height="15" fill="#1c232e"/>
+          <rect x="316" y="76" width="164" height="46" rx="7" fill="url(#metal)"/>
+          <rect x="336" y="50" width="116" height="13" rx="6" fill="#141a21"/>
+          <rect x="346" y="62" width="12" height="16" fill="#141a21"/><rect x="430" y="62" width="12" height="16" fill="#141a21"/>
+          <rect x="148" y="79" width="176" height="36" rx="9" fill="#1a212b"/>
+          <path d="M168,88 h136 M168,98 h136 M168,108 h120" stroke="#0c1016" stroke-width="5" stroke-linecap="round"/>
+          <rect x="34" y="90" width="120" height="8" fill="#1a2029"/>
+          <polygon points="112,92 132,92 122,58" fill="#11161e"/>
+          <rect x="16" y="83" width="26" height="20" rx="3" fill="#11161e"/>
+          <path d="M24,87 v12 M32,87 v12" stroke="#39424e" stroke-width="3"/>
+          <path d="M352,120 L396,120 L407,192 L364,200 Z" fill="#1c232e" stroke="#39424e" stroke-width="2"/>
+          <polygon points="448,120 480,120 472,170 444,162" fill="#141a21"/>
+          <polygon points="232,114 252,114 258,164 238,166" fill="#141a21"/>
+          <path d="M412,124 Q430,142 446,126" fill="none" stroke="#11161e" stroke-width="5"/>
+        </g>
+
+        <!-- AWP -->
+        <g id="gun-awp" class="gunGroup">
+          <polygon points="438,82 632,72 632,154 542,140 472,120" fill="url(#greenBody)"/>
+          <rect x="520" y="66" width="96" height="18" rx="8" fill="#1d2c10"/>
+          <rect x="296" y="80" width="158" height="38" rx="7" fill="url(#metal)"/>
+          <rect x="14" y="88" width="288" height="7" fill="#161c24"/>
+          <rect x="6" y="81" width="24" height="20" rx="3" fill="#11161e"/>
+          <rect x="330" y="42" width="128" height="20" rx="10" fill="#10151c"/>
+          <circle cx="334" cy="52" r="11" fill="#0e7490"/><circle cx="334" cy="52" r="6" fill="#a5f3fc"/>
+          <circle cx="454" cy="52" r="9" fill="#1c232e"/>
+          <rect x="382" y="30" width="22" height="14" rx="3" fill="#141a21"/>
+          <rect x="356" y="60" width="12" height="22" fill="#141a21"/><rect x="420" y="60" width="12" height="22" fill="#141a21"/>
+          <line x1="452" y1="102" x2="482" y2="118" stroke="#11161e" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="486" cy="120" r="9" fill="#232a33"/>
+          <rect x="362" y="116" width="44" height="36" rx="5" fill="#1c232e"/>
+          <polygon points="452,118 484,118 476,168 448,160" fill="#22350f"/>
+          <path d="M212,104 L182,178 M212,104 L244,178" stroke="#11161e" stroke-width="7" stroke-linecap="round"/>
+          <path d="M170,178 h26 M232,178 h26" stroke="#11161e" stroke-width="6" stroke-linecap="round"/>
+        </g>
+
+        <!-- Shotgun -->
+        <g id="gun-shotgun" class="gunGroup">
+          <polygon points="460,82 632,66 632,154 526,136 474,118" fill="url(#wood)"/>
+          <rect x="326" y="74" width="140" height="50" rx="9" fill="url(#metal)"/>
+          <rect x="28" y="80" width="306" height="13" rx="6" fill="#1a2029"/>
+          <rect x="52" y="103" width="278" height="11" rx="5" fill="#232a33"/>
+          <rect x="188" y="96" width="100" height="28" rx="12" fill="url(#wood)"/>
+          <path d="M206,100 v20 M224,100 v20 M242,100 v20 M260,100 v20" stroke="#5c2c0d" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="44" cy="72" r="6" fill="#f87171"/>
+          <rect x="18" y="77" width="18" height="19" rx="3" fill="#11161e"/>
+          <polygon points="448,122 482,122 474,172 446,164" fill="url(#wood)"/>
+          <path d="M414,126 Q432,146 448,128" fill="none" stroke="#11161e" stroke-width="5"/>
+          <rect x="356" y="92" width="52" height="16" rx="4" fill="#0d1117"/>
+        </g>
+
+        <!-- Laser gun -->
+        <g id="gun-laser" class="gunGroup">
+          <polygon points="150,80 468,64 566,92 544,130 302,134 178,118" fill="url(#laserBody)" stroke="#22d3ee" stroke-width="2"/>
+          <rect x="30" y="85" width="132" height="15" rx="7" fill="#0e2a3a"/>
+          <line x1="34" y1="92" x2="160" y2="92" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="72" cy="92" rx="9" ry="20" fill="none" stroke="#22d3ee" stroke-width="5"/>
+          <ellipse cx="108" cy="92" rx="9" ry="24" fill="none" stroke="#22d3ee" stroke-width="5"/>
+          <ellipse cx="144" cy="92" rx="9" ry="27" fill="none" stroke="#a3e635" stroke-width="5"/>
+          <polygon points="300,66 392,34 430,64" fill="#12303f" stroke="#22d3ee" stroke-width="2"/>
+          <polygon points="300,132 386,168 428,132" fill="#12303f" stroke="#22d3ee" stroke-width="2"/>
+          <circle cx="362" cy="99" r="20" fill="#164e63" stroke="#22d3ee" stroke-width="4"/>
+          <circle cx="362" cy="99" r="9" fill="#a5f3fc"/>
+          <path d="M196,104 h92 M452,92 h64" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+          <rect x="238" y="78" width="16" height="42" rx="5" fill="#a3e635" opacity=".85"/>
+          <polygon points="452,126 490,126 480,184 446,172" fill="#0f2c3d" stroke="#22d3ee" stroke-width="2"/>
+          <polygon points="544,88 632,66 624,140 548,128" fill="#12303f" stroke="#22d3ee" stroke-width="2"/>
+        </g>
+
+        <g id="gunFlash">
+          <polygon points="2,92 34,76 26,88 52,84 32,94 54,104 27,100 36,114" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
+          <circle cx="24" cy="94" r="10" fill="#fff7cc"/>
+        </g>
+      </svg>
+    </div>
     <div id="radarWrap"><canvas id="radar" width="208" height="208"></canvas></div>
     <div id="heatWrap">
+      <button id="weaponChip" title="點一下換武器">🔫 AK-47 ⇄</button>
       <div id="heatLabel">雷射熱量</div>
       <div id="heatBarWrap"><div id="heatBar"></div></div>
     </div>
@@ -221,6 +362,15 @@
       <h1><span class="rm">RM</span> 雷射戰場</h1>
       <p class="subtitle">手機就是雷射槍！轉身瞄準四面八方飛來的無人機，<br>別讓它們把你打爆。</p>
       <div class="bestLine" id="bestLine"></div>
+      <div class="weaponLabel">選 擇 武 器</div>
+      <div class="weaponRow" id="weaponRow">
+        <button class="weaponBtn" data-weapon="ak">AK-47</button>
+        <button class="weaponBtn" data-weapon="m4">M4</button>
+        <button class="weaponBtn" data-weapon="awp">AWP 狙擊</button>
+        <button class="weaponBtn" data-weapon="shotgun">霰彈槍</button>
+        <button class="weaponBtn" data-weapon="laser">雷射槍</button>
+      </div>
+      <div class="weaponStat" id="weaponStat"></div>
       <button class="btn btnPrimary" id="startBtn">▶ 開始戰鬥</button>
       <div class="btnRow">
         <button class="btn btnGhost" id="howBtn">玩法說明</button>
@@ -228,7 +378,7 @@
       </div>
       <p class="safety">⚠ 遊玩時請注意周圍環境，不要邊走邊玩、不要倒退走。<br>
       開始時會請求相機與動作感應權限；不允許也能用拖曳模式玩。</p>
-      <div class="version">RM 雷射戰場 網頁試玩版 v2026.12.20-2</div>
+      <div class="version">RM 雷射戰場 網頁試玩版 v2026.12.20-3</div>
     </div>
   </div>
 
@@ -240,6 +390,7 @@
         <li><b>瞄準</b>：轉動手機（或拖曳畫面），讓中央準星對準無人機。</li>
         <li><b>射擊</b>：按住右下「射擊」鈕或點按畫面連發。</li>
         <li><b>玩具槍扳機</b>：藍牙扳機／自拍遙控／手把 RT 連上手機後，扣扳機即可射擊（送出空白鍵、Enter 或音量鍵訊號的都支援）。真槍絕對不要用來玩。</li>
+        <li><b>武器</b>：主畫面或設定可選 AK-47／M4／AWP 狙擊／霰彈槍／雷射槍，傷害、射速、過熱都不同；戰鬥中點下方武器名稱也能直接換槍。</li>
         <li><b>熱量</b>：連發會過熱，過熱時要等冷卻才能再射。</li>
         <li><b>雷達</b>：左下圓盤顯示無人機方向，紅點在上方＝在你正前方。</li>
         <li><b>敵人</b>：一般機 2 發、小型快速機 1 發、大型坦克機很多發。眼睛亮紅光＝要射你了！</li>
@@ -254,6 +405,14 @@
   <div class="screen hidden" id="settingsScreen">
     <div class="card">
       <h2>設定</h2>
+      <div class="settingRow"><span>武器</span>
+        <select id="setWeapon">
+          <option value="ak">AK-47（均衡）</option>
+          <option value="m4">M4（快速連射）</option>
+          <option value="awp">AWP 狙擊（一發高傷）</option>
+          <option value="shotgun">霰彈槍（範圍散射）</option>
+          <option value="laser">雷射槍（低過熱）</option>
+        </select></div>
       <div class="settingRow"><span>遊戲時間</span>
         <select id="setDuration"><option value="60">60 秒</option><option value="90">90 秒</option><option value="120">120 秒</option></select></div>
       <div class="settingRow"><span>難度</span>
@@ -314,7 +473,7 @@ function angularSep(heading, pitch, az, el) {
 
 /* ================= settings / best ================= */
 const settings = Object.assign(
-  { duration: 90, difficulty: 'normal', sensitivity: 1.0, sound: true, vibration: true },
+  { duration: 90, difficulty: 'normal', sensitivity: 1.0, sound: true, vibration: true, weapon: 'ak' },
   JSON.parse(localStorage.getItem('rmLaserSettings') || '{}'));
 let bestScore = parseInt(localStorage.getItem('rmLaserBest') || '0', 10) || 0;
 function saveSettings() { localStorage.setItem('rmLaserSettings', JSON.stringify(settings)); }
@@ -323,6 +482,47 @@ const DIFF = {
   normal: { dmg: 9,  fireInterval: [2.6, 4.6], speed: 0.8,  maxConcurrent: 4, label: '普通' },
   hard:   { dmg: 13, fireInterval: [2.0, 3.6], speed: 1.1,  maxConcurrent: 5, label: '困難' }
 };
+
+/* ================= weapons ================= */
+const WEAPONS = {
+  ak:      { name: 'AK-47',  stat: '均衡｜傷害 1・射速中・過熱中・後座中',
+             damage: 1, cooldown: 0.15, heat: 9,    recoil: 9,  recoilRot: 1.7, beam: 0xfbbf24, beamWidth: 0.035, threshBonus: 3.2 },
+  m4:      { name: 'M4',     stat: '快速連射｜傷害 1・射速快・過熱低・後座小',
+             damage: 1, cooldown: 0.09, heat: 6,    recoil: 5,  recoilRot: 0.9, beam: 0xfde68a, beamWidth: 0.03,  threshBonus: 3.2 },
+  awp:     { name: 'AWP 狙擊', stat: '一發高傷｜傷害 3・射速慢・過熱高・要瞄準',
+             damage: 3, cooldown: 0.95, heat: 34,   recoil: 20, recoilRot: 3.6, beam: 0xf87171, beamWidth: 0.06,  threshBonus: 1.6 },
+  shotgun: { name: '霰彈槍', stat: '範圍散射｜一發打中範圍內全部・射速慢・過熱高',
+             damage: 1, cooldown: 0.7,  heat: 26,   recoil: 18, recoilRot: 3.2, beam: 0xfb923c, beamWidth: 0.028, threshBonus: 3.2, spread: 1.9 },
+  laser:   { name: '雷射槍', stat: '低過熱｜傷害 1・射速快・幾乎不過熱・後座小',
+             damage: 1, cooldown: 0.11, heat: 4.5,  recoil: 4,  recoilRot: 0.7, beam: 0x22d3ee, beamWidth: 0.045, threshBonus: 3.2 }
+};
+const WEAPON_ORDER = ['ak', 'm4', 'awp', 'shotgun', 'laser'];
+function currentWeapon() { return WEAPONS[settings.weapon] || WEAPONS.ak; }
+function refreshWeaponUI() {
+  if (!WEAPONS[settings.weapon]) settings.weapon = 'ak';
+  const w = currentWeapon();
+  for (const id of WEAPON_ORDER) {
+    const g = $('gun-' + id);
+    if (g) g.classList.toggle('active', id === settings.weapon);
+  }
+  document.querySelectorAll('.weaponBtn').forEach(b =>
+    b.classList.toggle('selected', b.dataset.weapon === settings.weapon));
+  const stat = $('weaponStat'); if (stat) stat.textContent = w.stat;
+  const sel = $('setWeapon'); if (sel) sel.value = settings.weapon;
+  const chip = $('weaponChip'); if (chip) chip.textContent = '🔫 ' + w.name + ' ⇄';
+  const gv = $('gunView');
+  if (gv) { gv.style.setProperty('--recoil', w.recoil); gv.style.setProperty('--recoilRot', w.recoilRot + 'deg'); }
+}
+function setWeapon(id, announce) {
+  if (!WEAPONS[id]) return;
+  settings.weapon = id; saveSettings(); refreshWeaponUI();
+  if (announce) toast('武器：' + WEAPONS[id].name);
+}
+function cycleWeapon() {
+  const i = WEAPON_ORDER.indexOf(settings.weapon);
+  setWeapon(WEAPON_ORDER[(i + 1) % WEAPON_ORDER.length], true);
+  vibrate(25);
+}
 
 /* ================= audio / haptics ================= */
 let audioCtx = null;
@@ -498,10 +698,10 @@ function applyPowerup(type) {
 }
 
 /* ================= effects ================= */
-function spawnBeam(from, to, color, life) {
+function spawnBeam(from, to, color, life, width) {
   const dir = new THREE.Vector3().subVectors(to, from);
   const len = dir.length();
-  const geo = new THREE.CylinderGeometry(0.035, 0.035, len, 6, 1, true);
+  const geo = new THREE.CylinderGeometry(width || 0.035, width || 0.035, len, 6, 1, true);
   const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.copy(from).addScaledVector(dir, 0.5);
@@ -547,42 +747,61 @@ function shoot() {
   const rapid = G.elapsed < G.rapidUntil;
   if (G.fireCooldown > 0) return;
   if (G.overheated) { sfx.overheat(); return; }
-  G.fireCooldown = rapid ? 0.085 : 0.15;
+  const w = currentWeapon();
+  G.fireCooldown = w.cooldown * (rapid ? 0.55 : 1);
   G.shots++;
-  G.heat = clamp(G.heat + (rapid ? 4.5 : 9), 0, 100);
-  if (G.heat >= 100) { G.overheated = true; toast('雷射過熱！等冷卻'); sfx.overheat(); vibrate([40, 40, 40]); }
-  sfx.shoot(); vibrate(12);
+  G.heat = clamp(G.heat + w.heat * (rapid ? 0.5 : 1), 0, 100);
+  if (G.heat >= 100) { G.overheated = true; toast('武器過熱！等冷卻'); sfx.overheat(); vibrate([40, 40, 40]); }
+  sfx.shoot(); vibrate(w.recoil >= 14 ? [26, 18, 26] : 12);
   flashEl($('muzzle'), 0.85);
+  const gv = $('gunView');
+  gv.classList.remove('recoil'); void gv.offsetWidth; gv.classList.add('recoil');
+  const gf = $('gunFlash');
+  gf.style.transition = 'none'; gf.style.opacity = 0.95;
+  requestAnimationFrame(() => { gf.style.transition = 'opacity .13s'; gf.style.opacity = 0; });
 
-  // find best target by angular separation vs its angular size
-  let best = null, bestRatio = 1, bestKind = null;
+  // targets by angular separation vs angular size (ratio < 1 = hit)
+  const droneRatios = [];
   for (const d of drones) {
     const sep = angularSep(aim.heading, aim.pitch, d.az, d.el);
-    const thresh = Math.atan(d.radius / d.dist) * R2D + 3.2;
-    const ratio = sep / thresh;
-    if (ratio < bestRatio) { bestRatio = ratio; best = d; bestKind = 'drone'; }
+    const thresh = Math.atan(d.radius / d.dist) * R2D + w.threshBonus;
+    droneRatios.push({ d, ratio: sep / thresh });
   }
+  droneRatios.sort((a, b) => a.ratio - b.ratio);
+  let bestPower = null, bestPowerRatio = 1;
   for (const pu of powerups) {
     const sep = angularSep(aim.heading, aim.pitch, pu.az, pu.el);
-    const thresh = Math.atan(0.55 / pu.dist) * R2D + 3.2;
+    const thresh = Math.atan(0.55 / pu.dist) * R2D + w.threshBonus;
     const ratio = sep / thresh;
-    if (ratio < bestRatio) { bestRatio = ratio; best = pu; bestKind = 'power'; }
+    if (ratio < bestPowerRatio) { bestPowerRatio = ratio; bestPower = pu; }
   }
 
   const from = camera.localToWorld(new THREE.Vector3(0.28, -0.34, -0.7));
-  let to;
-  if (best) {
-    to = best.mesh.position.clone();
+  const beamColor = rapid ? 0xa3e635 : w.beam;
+  const bestDroneRatio = droneRatios.length ? droneRatios[0].ratio : Infinity;
+  // powerup wins only if it is the single best-aimed target
+  if (bestPower && bestPowerRatio < bestDroneRatio) {
     G.hits++;
     const hm = $('hitmarker'); hm.classList.remove('show'); void hm.offsetWidth; hm.classList.add('show');
-    if (bestKind === 'drone') hitDrone(best); else hitPowerup(best);
-  } else {
-    to = posFromAzElDist(aim.heading, aim.pitch, 34);
+    spawnBeam(from, bestPower.mesh.position.clone(), beamColor, 0.09, w.beamWidth);
+    hitPowerup(bestPower);
+    return;
   }
-  spawnBeam(from, to, rapid ? 0xa3e635 : 0x22d3ee);
+  const hitList = w.spread
+    ? droneRatios.filter(x => x.ratio < w.spread).map(x => x.d)
+    : (bestDroneRatio < 1 ? [droneRatios[0].d] : []);
+  if (hitList.length) {
+    G.hits++;
+    const hm = $('hitmarker'); hm.classList.remove('show'); void hm.offsetWidth; hm.classList.add('show');
+    hitList.slice(0, 6).forEach(d =>
+      spawnBeam(from, d.mesh.position.clone(), beamColor, 0.09, w.beamWidth));
+    for (const d of hitList) hitDrone(d, w.damage);
+  } else {
+    spawnBeam(from, posFromAzElDist(aim.heading, aim.pitch, 34), beamColor, 0.09, w.beamWidth);
+  }
 }
-function hitDrone(d) {
-  d.hp--; d.flash = 0.12;
+function hitDrone(d, dmg) {
+  d.hp -= (dmg || 1); d.flash = 0.12;
   sfx.hit();
   spawnBurst(d.mesh.position, DRONE_TYPES[d.type].color);
   if (d.hp <= 0) {
@@ -791,6 +1010,7 @@ function goHome() {
   G.playing = false; G.paused = false;
   clearEntities(); stopCamera();
   $('hud').classList.add('hidden');
+  refreshWeaponUI();
   refreshBestLine();
   showScreen('homeScreen');
 }
@@ -996,7 +1216,8 @@ $('overHomeBtn').addEventListener('click', goHome);
 $('calibrateBtn').addEventListener('click', calibrate);
 
 const setDuration = $('setDuration'), setDifficulty = $('setDifficulty'),
-      setSensitivity = $('setSensitivity'), setSound = $('setSound'), setVibration = $('setVibration');
+      setSensitivity = $('setSensitivity'), setSound = $('setSound'), setVibration = $('setVibration'),
+      setWeaponSel = $('setWeapon');
 setDuration.value = String(settings.duration);
 setDifficulty.value = settings.difficulty;
 setSensitivity.value = settings.sensitivity;
@@ -1007,7 +1228,12 @@ setDifficulty.addEventListener('change', () => { settings.difficulty = setDiffic
 setSensitivity.addEventListener('input', () => { settings.sensitivity = parseFloat(setSensitivity.value); saveSettings(); });
 setSound.addEventListener('change', () => { settings.sound = setSound.checked; saveSettings(); initAudio(); sfx.power(); });
 setVibration.addEventListener('change', () => { settings.vibration = setVibration.checked; saveSettings(); vibrate(40); });
+setWeaponSel.addEventListener('change', () => setWeapon(setWeaponSel.value, false));
+document.querySelectorAll('.weaponBtn').forEach(b =>
+  b.addEventListener('click', () => { setWeapon(b.dataset.weapon, false); vibrate(20); }));
+$('weaponChip').addEventListener('click', e => { e.stopPropagation(); cycleWeapon(); });
 
+refreshWeaponUI();
 refreshBestLine();
 $('loadingMsg').classList.add('hidden');
 showScreen('homeScreen');
